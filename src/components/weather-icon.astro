@@ -1,0 +1,104 @@
+---
+import { WEATHER_LABELS, type Weather } from '../lib/forecast';
+
+interface Props {
+  weather: Weather;
+  size?: number;
+  decorative?: boolean;
+}
+
+const { weather, size = 48, decorative = false } = Astro.props;
+
+type Puff = [cx: number, cy: number, r: number];
+interface CloudShape {
+  puffs: Puff[];
+  base: [x: number, y: number, width: number, height: number];
+}
+
+const rays = [0, 45, 90, 135, 180, 225, 270, 315];
+const clouds: Record<Exclude<Weather, 'sunny'>, CloudShape> = {
+  'partly-cloudy': { puffs: [[28, 40, 9], [39, 35, 12], [49, 43, 7]], base: [18, 40, 38, 10] },
+  stormy: { puffs: [[22, 28, 9], [34, 22, 13], [46, 30, 8]], base: [12, 28, 42, 11] },
+  unknown: { puffs: [[24, 34, 9], [35, 29, 12], [46, 37, 7]], base: [14, 34, 40, 10] },
+};
+const cloud = weather === 'sunny' ? null : clouds[weather];
+const sun = weather === 'sunny' ? { cx: 32, cy: 32, r: 12, inner: 18, outer: 23 } : { cx: 24, cy: 24, r: 10, inner: 14, outer: 18 };
+---
+
+<svg
+  class={`weather weather--${weather}`}
+  width={size}
+  height={size}
+  viewBox="0 0 64 64"
+  role={decorative ? undefined : 'img'}
+  aria-hidden={decorative ? 'true' : undefined}
+  aria-label={decorative ? undefined : WEATHER_LABELS[weather]}
+>
+  {
+    (weather === 'sunny' || weather === 'partly-cloudy') && (
+      <g class="sun">
+        <circle cx={sun.cx} cy={sun.cy} r={sun.r} />
+        {rays.map((angle) => (
+          <line
+            x1={sun.cx}
+            y1={sun.cy - sun.inner}
+            x2={sun.cx}
+            y2={sun.cy - sun.outer}
+            transform={`rotate(${angle} ${sun.cx} ${sun.cy})`}
+          />
+        ))}
+      </g>
+    )
+  }
+  {
+    cloud &&
+      ['halo', 'body'].map((layer) => (
+        <g class={`cloud cloud--${layer}`}>
+          {cloud.puffs.map(([cx, cy, r]) => (
+            <circle cx={cx} cy={cy} r={r} />
+          ))}
+          <rect x={cloud.base[0]} y={cloud.base[1]} width={cloud.base[2]} height={cloud.base[3]} rx={cloud.base[3] / 2} />
+        </g>
+      ))
+  }
+  {weather === 'stormy' && <polygon class="bolt" points="35,36 25,50 32,50 28,62 42,45 35,45 39,36" />}
+</svg>
+
+<style>
+  .weather {
+    flex: none;
+    overflow: visible;
+  }
+  .sun circle {
+    fill: var(--sun);
+  }
+  .sun line {
+    stroke: var(--sun);
+    stroke-width: 3.5;
+    stroke-linecap: round;
+  }
+  .cloud--halo {
+    fill: var(--icon-halo, var(--surface));
+    stroke: var(--icon-halo, var(--surface));
+    stroke-width: 5;
+  }
+  .cloud--body {
+    fill: var(--cloud);
+  }
+  .weather--stormy .cloud--body {
+    fill: var(--storm-cloud);
+  }
+  .weather--unknown .cloud--halo {
+    display: none;
+  }
+  .weather--unknown .cloud--body {
+    fill: var(--line);
+  }
+  .bolt {
+    fill: var(--bolt);
+    stroke: var(--icon-halo, var(--surface));
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+    paint-order: stroke;
+  }
+</style>
