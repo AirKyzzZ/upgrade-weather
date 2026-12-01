@@ -63,26 +63,26 @@ The full how-to, field reference and ground rules are in [CONTRIBUTING.md](CONTR
 
 ## Moderation
 
-When reports pour in, maintainers cannot read every line of YAML. These are the options we considered to secure, filter, annotate and score contributions, in decreasing priority. Priority weighs risk removed and review time saved against implementation cost. The last column tracks what the CI pipeline of atelier 2 actually implements.
+When reports pour in, maintainers cannot read every line of YAML. These are the options we considered to secure, filter, annotate and score contributions, in decreasing priority. Priority weighs risk removed and review time saved against implementation cost. The last column tracks what the CI pipeline of atelier 2 actually implements, see [Pipeline](#pipeline) for the workflows and [Skipped options](#skipped-options) for why the rest is not.
 
 | # | Option | Value | Feasibility | Atelier 2 |
 |---|---|---|---|---|
-| 1 | Schema validation | blocks every malformed report before a human looks at it | easy, zod schema plus `pnpm validate` | planned |
-| 2 | Cross-file consistency | no orphan product, misplaced file or broken link to a gotcha | easy, same validator | planned |
-| 3 | Version existence | catches typos and impossible upgrades (`9.0 -> 8.4`) | easy, endoflife.date API | planned |
-| 4 | Secret and PII scanning | stops credential and hostname leaks, the worst failure for a public repo | easy, gitleaks action | planned |
-| 5 | Dangerous command detection | protects readers who copy paste `fix` snippets | medium, shellcheck plus a blocklist | planned |
-| 6 | Duplicate detection | avoids double counting in forecasts | easy for exact, medium for near duplicates | planned |
-| 7 | Required review and branch protection | a human signs off on everything that ships | trivial, GitHub settings | planned |
-| 8 | CODEOWNERS per product | routes each report to someone who knows the product | trivial, one file | planned |
-| 9 | First-time contributor gating | stops drive-by spam and workflow abuse | easy, GitHub setting plus a label | planned |
-| 10 | Scheduled EOL archival | keeps forecasts relevant as versions age out | easy, weekly cron | planned |
-| 11 | Rate limiting | caps floods from one account | easy, count open PRs per author | planned |
-| 12 | Link checking | no dead `sources` | easy, lychee | planned |
-| 13 | Outlier detection | flags reports that contradict the forecast for a closer look | medium, stats over the collection | planned |
-| 14 | Contributor reputation | trusted reporters get faster reviews, newcomers get more care | medium, count merged reports | planned |
-| 15 | Auto-labelling | sortable queue by product, outcome and risk | easy, labeler action | planned |
-| 16 | AI triage | summaries, dedup clustering of gotchas, quality score | hard, needs an API key and a budget | planned |
+| 1 | Schema validation | blocks every malformed report before a human looks at it | easy, zod schema plus `pnpm validate` | implemented, `pnpm validate`, `astro check` and build in [`validate.yml`](.github/workflows/validate.yml) and [`deploy.yml`](.github/workflows/deploy.yml) |
+| 2 | Cross-file consistency | no orphan product, misplaced file or broken link to a gotcha | easy, same validator | implemented in `scripts/validate.ts`, author check only in the [report bot](.github/workflows/report-bot.yml) |
+| 3 | Version existence | catches typos and impossible upgrades (`9.0 -> 8.4`) | easy, endoflife.date API | implemented, [`check-versions.ts`](scripts/ci/check-versions.ts) in [`validate.yml`](.github/workflows/validate.yml) |
+| 4 | Secret and PII scanning | stops credential and hostname leaks, the worst failure for a public repo | easy, gitleaks action | implemented, gitleaks CLI default rules in [`security.yml`](.github/workflows/security.yml) |
+| 5 | Dangerous command detection | protects readers who copy paste `fix` snippets | medium, shellcheck plus a blocklist | implemented, fails and labels `needs-human` via [`security.yml`](.github/workflows/security.yml) and [`label.yml`](.github/workflows/label.yml) |
+| 6 | Duplicate detection | avoids double counting in forecasts | easy for exact, medium for near duplicates | exact duplicates implemented in `scripts/validate.ts`, near duplicates skipped |
+| 7 | Required review and branch protection | a human signs off on everything that ships | trivial, GitHub settings | skipped |
+| 8 | CODEOWNERS per product | routes each report to someone who knows the product | trivial, one file | skipped |
+| 9 | First-time contributor gating | stops drive-by spam and workflow abuse | easy, GitHub setting plus a label | implemented, repository setting (approval for first-time contributors) |
+| 10 | Scheduled EOL archival | keeps forecasts relevant as versions age out | easy, weekly cron | implemented as a weekly tracking issue, [`eol.yml`](.github/workflows/eol.yml) |
+| 11 | Rate limiting | caps floods from one account | easy, count open PRs per author | skipped |
+| 12 | Link checking | no dead `sources` | easy, lychee | skipped |
+| 13 | Outlier detection | flags reports that contradict the forecast for a closer look | medium, stats over the collection | skipped |
+| 14 | Contributor reputation | trusted reporters get faster reviews, newcomers get more care | medium, count merged reports | skipped |
+| 15 | Auto-labelling | sortable queue by product, outcome and risk | easy, labeler action | partly, `report`, `gotcha` and `needs-human` labels only |
+| 16 | AI triage | summaries, dedup clustering of gotchas, quality score | hard, needs an API key and a budget | skipped |
 
 ### Automated checks on every pull request
 
