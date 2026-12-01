@@ -53,6 +53,7 @@ export const gotchaSchema = z.object({
   status: z.enum(GOTCHA_STATUSES),
   fixed_in: version.nullable().optional(),
   me_too: z.number().int().nonnegative().default(0),
+  me_too_by: z.array(z.string().regex(GITHUB_HANDLE, 'must be a lowercase GitHub handle')).optional(),
   issue: z.number().int().positive().optional(),
 });
 
