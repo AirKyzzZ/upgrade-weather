@@ -55,6 +55,67 @@ flowchart LR
 
 The full how-to, field reference and ground rules are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Moderation
+
+When reports pour in, maintainers cannot read every line of YAML. These are the options we considered to secure, filter, annotate and score contributions, in decreasing priority. Priority weighs risk removed and review time saved against implementation cost. The last column tracks what the CI pipeline of atelier 2 actually implements.
+
+| # | Option | Value | Feasibility | Atelier 2 |
+|---|---|---|---|---|
+| 1 | Schema validation | blocks every malformed report before a human looks at it | easy, zod schema plus `pnpm validate` | planned |
+| 2 | Cross-file consistency | no orphan product, misplaced file or broken link to a gotcha | easy, same validator | planned |
+| 3 | Version existence | catches typos and impossible upgrades (`9.0 -> 8.4`) | easy, endoflife.date API | planned |
+| 4 | Secret and PII scanning | stops credential and hostname leaks, the worst failure for a public repo | easy, gitleaks action | planned |
+| 5 | Dangerous command detection | protects readers who copy paste `fix` snippets | medium, shellcheck plus a blocklist | planned |
+| 6 | Duplicate detection | avoids double counting in forecasts | easy for exact, medium for near duplicates | planned |
+| 7 | Required review and branch protection | a human signs off on everything that ships | trivial, GitHub settings | planned |
+| 8 | CODEOWNERS per product | routes each report to someone who knows the product | trivial, one file | planned |
+| 9 | First-time contributor gating | stops drive-by spam and workflow abuse | easy, GitHub setting plus a label | planned |
+| 10 | Scheduled EOL archival | keeps forecasts relevant as versions age out | easy, weekly cron | planned |
+| 11 | Rate limiting | caps floods from one account | easy, count open PRs per author | planned |
+| 12 | Link checking | no dead `sources` | easy, lychee | planned |
+| 13 | Outlier detection | flags reports that contradict the forecast for a closer look | medium, stats over the collection | planned |
+| 14 | Contributor reputation | trusted reporters get faster reviews, newcomers get more care | medium, count merged reports | planned |
+| 15 | Auto-labelling | sortable queue by product, outcome and risk | easy, labeler action | planned |
+| 16 | AI triage | summaries, dedup clustering of gotchas, quality score | hard, needs an API key and a budget | planned |
+
+### Automated checks on every pull request
+
+**1. Schema validation.** Every YAML file is parsed and checked against the zod schemas of the content collections: required fields, enums, quoted versions, summary length, valid URLs. *Value:* most review comments on a structured format are about structure, so this removes them entirely and gives the contributor an exact error message in seconds. *How:* `pnpm validate` (`scripts/validate.ts`) and `astro build` in a GitHub Actions job required by branch protection.
+
+**2. Cross-file consistency.** The product exists in `src/content/products/`, the file path matches its content (`<product>/<from>-to-<to>/<date>-<author>.yaml`), `author` matches the PR author, and new gotcha ids are listed. *Value:* the site generator can trust the tree, and impersonation (`author` set to someone else) is caught. *How:* the same validator, plus `author` compared to the PR author (or the issue author for form submissions).
+
+**3. Version existence.** `from` and `to` must be real releases and `to` must be newer than `from`. *Value:* catches typos (`9.9` for `9.0`) and nonsense upgrades that would create fake paths. *How:* query `https://endoflife.date/api/<eol>.json` for products with an `eol` id; warning instead of failure when the product has no id; semver-ish comparison for the downgrade check.
+
+**4. Secret and PII scanning.** Scan the diff for tokens, private keys, passwords, public IPs, internal hostnames and emails. *Value:* a leaked credential in a public repo is the one mistake we cannot undo, since the PR diff stays visible. *How:* `gitleaks` on the PR commit range with a custom config adding IP and FQDN rules; fail the job and comment with the line, never the secret itself.
+
+**5. Dangerous command detection.** Lint every `fix` snippet and look for destructive or risky patterns: `rm -rf /`, `dd of=/dev/sd*`, `mkfs`, `curl ... | sh`, `chmod -R 777`, `iptables -F`, disabling SELinux or firewalls. *Value:* readers paste these snippets as root on production machines; a bad one is a real outage. *How:* extract snippets with `yq`, run `shellcheck`, grep a blocklist; matches add the `needs-human` label and a comment instead of failing, since some are legitimate in context.
+
+**6. Duplicate detection.** Same author, same upgrade path, same date is an exact duplicate. Near duplicates are same path with a very similar summary. *Value:* one person submitting twice (form and PR) would skew the forecast. *How:* exact match in the validator; near duplicates with a string similarity score (trigram or Levenshtein) against reports of the same path, posted as a comment.
+
+### Review and community safeguards
+
+**7. Required review and branch protection.** `main` only accepts merges through a PR with green checks and one approving review. *Value:* automation filters, a human decides; nothing reaches the site unseen. *How:* branch protection rule with required status checks and one review; no direct pushes except the slash command bot.
+
+**8. CODEOWNERS per product.** `src/content/reports/proxmox-ve/ @someone` assigns the review to a maintainer who runs that product. *Value:* faster and better reviews, the reviewer spots a wrong gotcha immediately. *How:* a `.github/CODEOWNERS` file, grown as volunteers join.
+
+**9. First-time contributor gating.** Workflows from first-time contributors wait for approval, and their PRs get a `first-contribution` label. *Value:* blocks spam and CI abuse at zero cost for regular contributors. *How:* repository setting "Require approval for first-time contributors", plus `actions/first-interaction` for a welcome message with the rules.
+
+**10. Scheduled EOL archival.** A weekly job checks endoflife.date and flags reports whose `to` version is end of life. *Value:* forecasts stay focused on upgrades people still run, without anyone curating by hand. *How:* `schedule` cron workflow that opens a PR or issue listing the paths to archive; the site greys them out.
+
+**11. Rate limiting.** No more than a few open report PRs per author at a time. *Value:* one account cannot flood the queue, by mistake or on purpose. *How:* a job counts open PRs with the `report` label by the same author through the GitHub API and fails above the limit.
+
+**12. Link checking.** Every URL in `sources` must answer. *Value:* sources are the proof behind a report; dead ones erode trust. *How:* `lychee` on changed files in the PR, plus a monthly run over the whole collection that opens an issue.
+
+### Scoring and annotation
+
+**13. Outlier detection.** Compare a new report with the others on its path: `time_spent_minutes` ten times the median, `smooth` on a path where most reports are `broken`, or gotchas nobody else mentions. *Value:* points the reviewer at the one report in twenty that deserves a careful read. *How:* a script computes median and spread per path and posts an annotation comment; it never blocks, a surprising report can be the first to spot a real regression.
+
+**14. Contributor reputation.** Count each author's merged reports and confirmed gotchas (`/me-too` from others). *Value:* trusted reporters get a light review and newcomers a closer one, so review time goes where the risk is. *How:* computed from the Git history in a workflow, exposed as a `trusted` label; later, auto-merge for trusted authors when every check is green.
+
+**15. Auto-labelling.** Label PRs by product, outcome and risk (`needs-human`, `first-contribution`). *Value:* maintainers filter the queue to their products or to the risky ones. *How:* `actions/labeler` on paths for products, a small script reading the YAML for outcome.
+
+**16. AI triage.** An LLM summarises long `details`, clusters gotchas that describe the same problem under different ids, and scores report quality (specific, reproducible, sourced). *Value:* the largest time saver at scale, especially for gotcha dedup across hundreds of reports. *How:* a workflow calling a model API with the diff and the existing gotchas of the path, output as a PR comment, never a merge decision. Lowest priority because it needs an API key, a budget and guardrails against prompt injection in report text. The [skills](skills/) describe the same procedures for a human-supervised agent today.
+
 ## Credits
 
 - Maxime M.
