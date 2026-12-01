@@ -1,0 +1,217 @@
+---
+import GotchaItem from '../../../components/gotcha-item.astro';
+import OutcomeBar from '../../../components/outcome-bar.astro';
+import ReportRow from '../../../components/report-row.astro';
+import WeatherIcon from '../../../components/weather-icon.astro';
+import BaseLayout from '../../../layouts/base-layout.astro';
+import { loadSite, type UpgradePath } from '../../../lib/content';
+import { WEATHER_BLURBS, WEATHER_LABELS } from '../../../lib/forecast';
+import { formatDate, formatMinutes, formatPercent, href } from '../../../lib/format';
+
+export async function getStaticPaths() {
+  const { paths } = await loadSite();
+  return paths.map((path) => ({ params: { product: path.product.id, path: path.slug }, props: { path } }));
+}
+
+interface Props {
+  path: UpgradePath;
+}
+
+const { path } = Astro.props;
+const { product, from, to, forecast, reports } = path;
+const name = product.data.name;
+const gotchas = forecast.gotchas.slice(0, 6);
+const environments = [...new Set(reports.map((report) => report.data.environment.kind))];
+const seedOnly = reports.every((report) => report.data.author === 'upgrade-weather-seed');
+---
+
+<BaseLayout
+  title={`${name} ${from} → ${to}`}
+  description={`${WEATHER_LABELS[forecast.weather]}: ${forecast.total} field reports on upgrading ${name} from ${from} to ${to}.`}
+>
+  <section class={`forecast-hero weather-bg--${forecast.weather}`}>
+    <div class="wrap">
+      <ol class="crumbs">
+        <li><a href={href('/')}>Forecasts</a></li>
+        <li><a href={href(`/products/${product.id}`)}>{name}</a></li>
+        <li aria-current="page">{from} → {to}</li>
+      </ol>
+      <div class="headline">
+        <WeatherIcon weather={forecast.weather} size={112} />
+        <div>
+          <p class="eyebrow">{name} upgrade forecast</p>
+          <h1><span class="mono">{from}</span> <span class="arrow">→</span> <span class="mono">{to}</span></h1>
+          <p class="verdict"><strong>{WEATHER_LABELS[forecast.weather]}.</strong> {WEATHER_BLURBS[forecast.weather]}</p>
+        </div>
+      </div>
+
+      <dl class="stats">
+        <div>
+          <dt>Reports</dt>
+          <dd>{forecast.total}</dd>
+        </div>
+        <div>
+          <dt>Went smoothly</dt>
+          <dd>{formatPercent(forecast.shares.smooth)}</dd>
+        </div>
+        <div>
+          <dt>Median time spent</dt>
+          <dd>{formatMinutes(forecast.medianMinutes)}</dd>
+        </div>
+        <div>
+          <dt>Last report</dt>
+          <dd class="small">{formatDate(path.lastReported)}</dd>
+        </div>
+      </dl>
+
+      <div class="card distribution">
+        <h2 class="visually-hidden">Outcome distribution</h2>
+        <OutcomeBar forecast={forecast} legend size="lg" />
+        <p class="muted note">
+          From {environments.join(', ')} environments.
+          {seedOnly && ' Seed data compiled from public release notes and forum threads, see each report for sources.'}
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap columns">
+    <section aria-labelledby="gotchas-title">
+      <div class="section-head">
+        <h2 id="gotchas-title">Top gotchas</h2>
+        <a href={href('/gotchas')}>All gotchas</a>
+      </div>
+      {
+        gotchas.length > 0 ? (
+          <ul class="card list">
+            {gotchas.map((gotcha) => (
+              <GotchaItem gotcha={gotcha} />
+            ))}
+          </ul>
+        ) : (
+          <p class="card empty muted">No gotchas reported. Clear skies so far.</p>
+        )
+      }
+    </section>
+
+    <section aria-labelledby="reports-title">
+      <div class="section-head">
+        <h2 id="reports-title">Field reports</h2>
+        <a href={href('/contribute')}>Add yours</a>
+      </div>
+      <ul class="card list">
+        {reports.map((report) => <ReportRow report={report} />)}
+      </ul>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .forecast-hero {
+    padding: 2rem 0 2.5rem;
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(180deg, var(--sky-top), var(--bg));
+  }
+  .weather-bg--sunny {
+    background:
+      radial-gradient(40rem 20rem at 8% 0%, var(--glow), transparent 70%),
+      linear-gradient(180deg, var(--sky-top), var(--bg));
+  }
+  .weather-bg--stormy {
+    background: linear-gradient(180deg, color-mix(in oklab, var(--storm-cloud) 28%, var(--bg)), var(--bg));
+  }
+  .headline {
+    display: flex;
+    align-items: center;
+    gap: 1.75rem;
+  }
+  h1 {
+    margin: 0.1rem 0 0.5rem;
+    font-size: clamp(2.2rem, 5vw, 3.4rem);
+    font-weight: 700;
+  }
+  h1 .mono {
+    font-size: 1em;
+    letter-spacing: -0.04em;
+  }
+  .arrow {
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .verdict {
+    margin: 0;
+    font-size: 1.1rem;
+    color: var(--muted);
+  }
+  .verdict strong {
+    color: var(--ink);
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 2rem 0 1rem;
+  }
+  .stats div {
+    padding-left: 1rem;
+    border-left: 2px solid var(--line);
+  }
+  dt {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  dd {
+    margin: 0.15rem 0 0;
+    font-size: 1.7rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  dd.small {
+    font-size: 1.2rem;
+    padding-top: 0.3rem;
+  }
+  .distribution {
+    padding: 1.25rem 1.25rem 1rem;
+  }
+  .note {
+    margin: 0.9rem 0 0;
+    font-size: 0.82rem;
+  }
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 2rem;
+    padding-top: 2.5rem;
+    align-items: start;
+  }
+  .list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+  .empty {
+    margin: 0;
+    padding: 1.25rem;
+  }
+  @media (max-width: 56rem) {
+    .columns {
+      grid-template-columns: 1fr;
+    }
+    .stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 34rem) {
+    .headline {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+    .headline :global(svg) {
+      width: 72px;
+      height: 72px;
+    }
+  }
+</style>

@@ -1,0 +1,124 @@
+---
+import BaseLayout from '../layouts/base-layout.astro';
+
+const REPO = 'https://github.com/AirKyzzZ/upgrade-weather';
+const example = `product: proxmox-ve
+from: "8.4"
+to: "9.0"
+date: 2026-11-20
+author: your-github-handle
+environment:
+  kind: homelab
+  platform: "3-node cluster, bare metal, ZFS"
+outcome: minor
+time_spent_minutes: 90
+summary: "One sentence, max 140 chars."`;
+---
+
+<BaseLayout title="Contribute" description="Share how your last infrastructure upgrade went, in two minutes.">
+  <section class="page-hero">
+    <div class="wrap">
+      <p class="eyebrow">Contribute</p>
+      <h1>Report your weather.</h1>
+      <p class="lede muted">
+        Every forecast here is built from upgrades people actually ran. One report takes about two minutes and saves
+        the next person an evening.
+      </p>
+    </div>
+  </section>
+
+  <div class="wrap options">
+    <article class="card option">
+      <span class="tag">Easiest</span>
+      <h2>Fill in the issue form</h2>
+      <p class="muted">
+        Pick the product, versions, outcome and time spent. A bot turns your answers into a YAML file and opens the pull
+        request for you.
+      </p>
+      <a class="button" href={`${REPO}/issues/new?template=upgrade-report.yml`}>Open the report form</a>
+    </article>
+
+    <article class="card option">
+      <span class="tag">For Git people</span>
+      <h2>Open a pull request</h2>
+      <p class="muted">
+        Add a file at <code>src/content/reports/&lt;product&gt;/&lt;from&gt;-to-&lt;to&gt;/&lt;date&gt;-&lt;handle&gt;.yaml</code>.
+        CI validates the schema, the path and the versions before review.
+      </p>
+      <pre><code>{example}</code></pre>
+      <a class="button button--ghost" href={`${REPO}/blob/main/CONTRIBUTING.md`}>Read CONTRIBUTING.md</a>
+    </article>
+  </div>
+
+  <section class="wrap rules">
+    <h2>A few house rules</h2>
+    <ul>
+      <li>Report what happened to you, good or bad. Smooth upgrades matter as much as broken ones.</li>
+      <li>Keep secrets out: no hostnames, IPs, tokens or customer names.</li>
+      <li>Fix snippets are checked with shellcheck, and risky commands get a human review.</li>
+      <li>
+        Hit a gotcha that is already listed? Comment <code>/me-too</code> on its issue instead of opening a new one.
+      </li>
+    </ul>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-hero {
+    padding: 2.5rem 0;
+    border-bottom: 1px solid var(--line);
+    background:
+      radial-gradient(40rem 18rem at 90% 0%, var(--glow), transparent 70%),
+      linear-gradient(180deg, var(--sky-top), var(--bg));
+  }
+  h1 {
+    font-size: clamp(2.2rem, 5vw, 3.2rem);
+    font-weight: 800;
+  }
+  .lede {
+    max-width: 38rem;
+    margin: 1rem 0 0;
+    font-size: 1.05rem;
+  }
+  .options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 1.25rem;
+    padding-top: 2.5rem;
+    align-items: start;
+  }
+  .option {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.9rem;
+    padding: 1.5rem;
+  }
+  .option p {
+    margin: 0;
+  }
+  .option pre {
+    align-self: stretch;
+  }
+  .tag {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--sun);
+  }
+  h2 {
+    font-size: 1.25rem;
+  }
+  .rules {
+    padding-top: 2.5rem;
+  }
+  .rules ul {
+    max-width: 48rem;
+    margin: 0.8rem 0 0;
+    padding-left: 1.2rem;
+  }
+  .rules li + li {
+    margin-top: 0.4rem;
+  }
+</style>

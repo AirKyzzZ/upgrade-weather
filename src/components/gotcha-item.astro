@@ -1,0 +1,80 @@
+---
+import type { GotchaForecast } from '../lib/forecast';
+import StatusBadge from './status-badge.astro';
+
+interface Props {
+  gotcha: GotchaForecast;
+}
+
+const { gotcha } = Astro.props;
+const issueUrl = gotcha.issue ? `https://github.com/AirKyzzZ/upgrade-weather/issues/${gotcha.issue}` : undefined;
+---
+
+<li class="gotcha" id={`gotcha-${gotcha.id}`}>
+  <div class="gotcha-head">
+    <h3>{gotcha.title}</h3>
+    <StatusBadge status={gotcha.status} fixedIn={gotcha.fixedIn} />
+  </div>
+  <p class="counts">
+    <span><strong>{gotcha.mentions}</strong> {gotcha.mentions === 1 ? 'report' : 'reports'}</span>
+    <span><strong>{gotcha.meToo}</strong> me too</span>
+    <code>{gotcha.id}</code>
+    {issueUrl && <a href={issueUrl}>Discuss #{gotcha.issue}</a>}
+  </p>
+  {
+    gotcha.fix && (
+      <details>
+        <summary>Show the fix</summary>
+        <pre><code>{gotcha.fix.trimEnd()}</code></pre>
+      </details>
+    )
+  }
+</li>
+
+<style>
+  .gotcha {
+    padding: 1rem 1.25rem;
+  }
+  .gotcha + .gotcha {
+    border-top: 1px solid var(--line);
+  }
+  .gotcha-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .counts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem 1rem;
+    margin: 0.4rem 0 0;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .counts strong {
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .counts code {
+    font-size: 0.78rem;
+  }
+  details {
+    margin-top: 0.7rem;
+  }
+  summary {
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  pre {
+    margin-top: 0.6rem;
+  }
+</style>

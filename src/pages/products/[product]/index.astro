@@ -1,0 +1,163 @@
+---
+import PathCard from '../../../components/path-card.astro';
+import StatusBadge from '../../../components/status-badge.astro';
+import BaseLayout from '../../../layouts/base-layout.astro';
+import { loadSite, pathSlug, type Gotcha, type Product, type UpgradePath } from '../../../lib/content';
+import { CATEGORY_LABELS, compareVersions, href } from '../../../lib/format';
+
+export async function getStaticPaths() {
+  const { products, paths, gotchas } = await loadSite();
+  return products.map((product) => ({
+    params: { product: product.id },
+    props: {
+      product,
+      paths: paths.filter((path) => path.product.id === product.id),
+      gotchas: gotchas.filter((gotcha) => gotcha.data.product.id === product.id),
+    },
+  }));
+}
+
+interface Props {
+  product: Product;
+  paths: UpgradePath[];
+  gotchas: Gotcha[];
+}
+
+const { product, paths, gotchas } = Astro.props;
+const { name, category, homepage, eol } = product.data;
+const reportedPaths = new Set(paths.map((path) => path.slug));
+const reportCount = paths.reduce((sum, path) => sum + path.forecast.total, 0);
+const sortedGotchas = [...gotchas].sort(
+  (a, b) => compareVersions(b.data.affects.to, a.data.affects.to) || b.data.me_too - a.data.me_too,
+);
+---
+
+<BaseLayout title={name} description={`Upgrade forecasts and gotchas for ${name}, from ${reportCount} community field reports.`}>
+  <section class="product-hero">
+    <div class="wrap">
+      <ol class="crumbs">
+        <li><a href={href('/')}>Forecasts</a></li>
+        <li aria-current="page">{name}</li>
+      </ol>
+      <p class="eyebrow">{CATEGORY_LABELS[category]}</p>
+      <h1>{name}</h1>
+      <p class="facts">
+        <span>{paths.length} upgrade {paths.length === 1 ? 'path' : 'paths'}</span>
+        <span>{reportCount} {reportCount === 1 ? 'report' : 'reports'}</span>
+        <a href={homepage}>Official site</a>
+        {eol && <a href={`https://endoflife.date/${eol}`}>Support dates on endoflife.date</a>}
+      </p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="paths-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="paths-title">Upgrade paths</h2>
+      </div>
+      {
+        paths.length > 0 ? (
+          <ul class="grid">
+            {paths.map((path) => (
+              <PathCard path={path} showProduct={false} />
+            ))}
+          </ul>
+        ) : (
+          <p class="card empty muted">
+            No reports for {name} yet. <a href={href('/contribute')}>Be the first to share one.</a>
+          </p>
+        )
+      }
+    </div>
+  </section>
+
+  {
+    sortedGotchas.length > 0 && (
+      <section aria-labelledby="gotchas-title">
+        <div class="wrap">
+          <div class="section-head">
+            <h2 id="gotchas-title">Known gotchas</h2>
+          </div>
+          <ul class="card gotchas">
+            {sortedGotchas.map((gotcha) => (
+              <li>
+                {reportedPaths.has(pathSlug(gotcha.data.affects.from, gotcha.data.affects.to)) ? (
+                  <a
+                    href={href(
+                      `/products/${product.id}/${pathSlug(gotcha.data.affects.from, gotcha.data.affects.to)}#gotcha-${gotcha.data.id}`,
+                    )}
+                  >
+                    {gotcha.data.title}
+                  </a>
+                ) : (
+                  <strong>{gotcha.data.title}</strong>
+                )}
+                <span class="mono muted">
+                  {gotcha.data.affects.from} → {gotcha.data.affects.to}
+                </span>
+                <span class="muted">{gotcha.data.me_too} me too</span>
+                <StatusBadge status={gotcha.data.status} fixedIn={gotcha.data.fixed_in} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .product-hero {
+    padding: 2rem 0 2.5rem;
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(180deg, var(--sky-top), var(--bg));
+  }
+  h1 {
+    font-size: clamp(2.2rem, 5vw, 3.2rem);
+    font-weight: 800;
+  }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.5rem;
+    margin: 1rem 0 0;
+    color: var(--muted);
+  }
+  .grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
+    gap: 1rem;
+  }
+  .empty {
+    margin: 0;
+    padding: 1.25rem;
+  }
+  .gotchas {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .gotchas li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+    padding: 0.9rem 1.25rem;
+    font-size: 0.92rem;
+  }
+  .gotchas li + li {
+    border-top: 1px solid var(--line);
+  }
+  .gotchas a {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  @media (max-width: 40rem) {
+    .gotchas li {
+      grid-template-columns: 1fr auto;
+    }
+  }
+</style>

@@ -1,0 +1,182 @@
+---
+import StatusBadge from '../components/status-badge.astro';
+import BaseLayout from '../layouts/base-layout.astro';
+import { loadSite, pathSlug } from '../lib/content';
+import { href } from '../lib/format';
+
+const { gotchas, products, reports, paths } = await loadSite();
+const reportedPaths = new Set(paths.map((path) => path.key));
+const mentions = new Map<string, number>();
+for (const report of reports) {
+  for (const gotcha of report.data.gotchas ?? []) {
+    const key = `${report.data.product.id}/${gotcha.id}`;
+    mentions.set(key, (mentions.get(key) ?? 0) + 1);
+  }
+}
+
+const groups = products
+  .map((product) => ({
+    product,
+    gotchas: gotchas
+      .filter((gotcha) => gotcha.data.product.id === product.id)
+      .sort((a, b) => b.data.me_too - a.data.me_too || a.data.title.localeCompare(b.data.title)),
+  }))
+  .filter((group) => group.gotchas.length > 0)
+  .sort((a, b) => a.product.data.name.localeCompare(b.product.data.name));
+const openCount = gotchas.filter((gotcha) => gotcha.data.status === 'open').length;
+---
+
+<BaseLayout title="Gotchas" description="Known upgrade gotchas across products, with me-too counts and fix status.">
+  <section class="page-hero">
+    <div class="wrap">
+      <p class="eyebrow">Known problems</p>
+      <h1>Gotchas</h1>
+      <p class="lede muted">
+        Recurring problems people hit while upgrading. {openCount} of {gotchas.length} are still open.
+        Hit one too? Comment <code>/me-too</code> on its GitHub issue, or <code>/fixed-in &lt;version&gt;</code> once a
+        release solves it.
+      </p>
+    </div>
+  </section>
+
+  <div class="wrap groups">
+    {
+      groups.map(({ product, gotchas: items }) => (
+        <section aria-labelledby={`group-${product.id}`}>
+          <div class="section-head">
+            <h2 id={`group-${product.id}`}>{product.data.name}</h2>
+            <a href={href(`/products/${product.id}`)}>All {product.data.name} paths</a>
+          </div>
+          <div class="card table-wrap">
+            <table>
+              <colgroup>
+                <col />
+                <col class="col-upgrade" />
+                <col class="col-num" />
+                <col class="col-num" />
+                <col class="col-status" />
+              </colgroup>
+              <thead>
+                <tr>
+                  <th scope="col">Gotcha</th>
+                  <th scope="col">Upgrade</th>
+                  <th scope="col" class="num">Reports</th>
+                  <th scope="col" class="num">Me too</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {items.map(({ data }) => {
+                  const slug = pathSlug(data.affects.from, data.affects.to);
+                  const reported = reportedPaths.has(`${product.id}/${slug}`);
+                  return (
+                    <tr>
+                      <td>
+                        {reported ? (
+                          <a class="title" href={href(`/products/${product.id}/${slug}#gotcha-${data.id}`)}>
+                            {data.title}
+                          </a>
+                        ) : (
+                          <span class="title">{data.title}</span>
+                        )}
+                        {data.issue && (
+                          <a class="issue" href={`https://github.com/AirKyzzZ/upgrade-weather/issues/${data.issue}`}>
+                            #{data.issue}
+                          </a>
+                        )}
+                      </td>
+                      <td class="mono nowrap">
+                        {data.affects.from} → {data.affects.to}
+                      </td>
+                      <td class="num">{mentions.get(`${product.id}/${data.id}`) ?? 0}</td>
+                      <td class="num">{data.me_too}</td>
+                      <td>
+                        <StatusBadge status={data.status} fixedIn={data.fixed_in} />
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ))
+    }
+    {groups.length === 0 && <p class="card empty muted">No gotchas recorded yet.</p>}
+  </div>
+</BaseLayout>
+
+<style>
+  .page-hero {
+    padding: 2.5rem 0;
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(180deg, var(--sky-top), var(--bg));
+  }
+  h1 {
+    font-size: clamp(2.2rem, 5vw, 3.2rem);
+    font-weight: 800;
+  }
+  .lede {
+    max-width: 40rem;
+    margin: 1rem 0 0;
+  }
+  .groups {
+    display: grid;
+    gap: 2.5rem;
+    padding-top: 2.5rem;
+  }
+  .table-wrap {
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    min-width: 40rem;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+  }
+  .col-upgrade {
+    width: 11rem;
+  }
+  .col-num {
+    width: 6.5rem;
+  }
+  .col-status {
+    width: 9.5rem;
+  }
+  th {
+    padding: 0.7rem 1.1rem;
+    text-align: left;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px solid var(--line);
+  }
+  td {
+    padding: 0.85rem 1.1rem;
+    vertical-align: middle;
+  }
+  tbody tr + tr td {
+    border-top: 1px solid var(--line);
+  }
+  .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .nowrap {
+    white-space: nowrap;
+  }
+  .title {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .issue {
+    margin-left: 0.5rem;
+    font-size: 0.82rem;
+  }
+  .empty {
+    padding: 1.25rem;
+  }
+</style>
