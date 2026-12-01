@@ -1,0 +1,22 @@
+product: immich
+from: "1.132.3"
+to: "1.133.0"
+date: 2025-05-23
+author: upgrade-weather-seed
+environment:
+  kind: homelab
+  platform: "Docker Compose on Ubuntu 24.04 mini PC"
+  scale: "about 30k assets, 4 phones"
+outcome: rolled-back
+time_spent_minutes: 120
+summary: "Server was fine on 1.133.0 but phones still on the old app misbehaved; restored the DB backup and went back to 1.132.3."
+gotchas:
+  - id: vectorchord-db-image
+    title: "database image must move from pgvecto.rs to VectorChord"
+details: |
+  The 1.133.0 release notes say older mobile app versions will not work correctly with this server version, and not every phone had the updated app yet.
+  The notes also say not to downgrade below 1.133.0 after switching to VectorChord, so going back meant restoring the pre-upgrade database backup along with the old images.
+  We will retry once all clients are on the matching app version.
+sources:
+  - https://github.com/immich-app/immich/releases/tag/v1.133.0
+  - https://docs.immich.app/administration/backup-and-restore/

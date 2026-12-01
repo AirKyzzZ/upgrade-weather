@@ -1,0 +1,7 @@
+product: immich
+id: vectorchord-db-image
+title: "database image must move from pgvecto.rs to VectorChord"
+affects: { from: "1.132.3", to: "1.133.0" }
+status: open
+fixed_in: null
+me_too: 0

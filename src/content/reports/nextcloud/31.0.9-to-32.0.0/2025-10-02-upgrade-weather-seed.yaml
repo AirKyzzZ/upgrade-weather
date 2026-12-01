@@ -1,0 +1,24 @@
+product: nextcloud
+from: "31.0.9"
+to: "32.0.0"
+date: 2025-10-02
+author: upgrade-weather-seed
+environment:
+  kind: production
+  platform: "Docker, self-hosted S3-compatible primary storage"
+  scale: "25 users"
+outcome: broken
+time_spent_minutes: 180
+summary: "Uploads to S3 primary storage failed on 32.0.0 with Checksum Type mismatch in the log; the opt-out setting only arrived in 32.0.2."
+gotchas:
+  - id: s3-checksum-mismatch
+    title: "S3 uploads fail with Checksum Type mismatch"
+    fix: |
+      grep -c 'Checksum Type mismatch' /var/www/html/data/nextcloud.log
+details: |
+  Nextcloud 32 updated the AWS SDK for PHP, which enables S3 data integrity protections by default, and backends without support log `Checksum Type mismatch occurred, expected checksum Type: null, actual checksum Type: crc32` on upload.
+  From 32.0.2 you can add `'request_checksum_calculation' => 'when_required'` and `'response_checksum_validation' => 'when_required'` to the object store config.
+  In 32.0.3 the protections became opt-in and disabled by default.
+sources:
+  - https://docs.nextcloud.com/server/32/admin_manual/release_notes/upgrade_to_32.html
+  - https://github.com/nextcloud/documentation/pull/13875

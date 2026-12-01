@@ -1,0 +1,19 @@
+product: nextcloud
+from: "31.0.9"
+to: "32.0.0"
+date: 2025-10-15
+author: upgrade-weather-seed
+environment:
+  kind: homelab
+  platform: "bare metal, nginx, PHP 8.3, local storage"
+  scale: "4 users"
+outcome: smooth
+time_spent_minutes: 30
+summary: "Web updater then occ upgrade, no issues; also stopped nginx sending X-XSS-Protection as the 32 release notes suggest."
+details: |
+  Already on PHP 8.3, which the Nextcloud 32 notes recommend; 8.1 is deprecated there.
+  The updater ran through, followed by `occ upgrade` and a check of the admin overview.
+  Setup checks no longer look for `X-XSS-Protection` and it was removed from Nextcloud's `.htaccess`, so we dropped it from the nginx config too.
+sources:
+  - https://docs.nextcloud.com/server/32/admin_manual/release_notes/upgrade_to_32.html
+  - https://docs.nextcloud.com/server/32/admin_manual/maintenance/upgrade.html
