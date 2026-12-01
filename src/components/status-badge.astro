@@ -1,0 +1,39 @@
+---
+import type { GotchaForecast } from '../lib/forecast';
+
+interface Props {
+  status: GotchaForecast['status'];
+  fixedIn?: string | null;
+}
+
+const { status, fixedIn } = Astro.props;
+const label = status === 'fixed' && fixedIn ? `Fixed in ${fixedIn}` : status[0].toUpperCase() + status.slice(1);
+---
+
+<span class={`status status--${status}`}>{label}</span>
+
+<style>
+  .status {
+    display: inline-block;
+    padding: 0.1rem 0.5rem;
+    border-radius: 6px;
+    border: 1px solid currentColor;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  .status--open {
+    color: var(--status-open);
+  }
+  .status--fixed {
+    color: var(--status-fixed);
+  }
+  .status--stale,
+  .status--new {
+    color: var(--muted);
+  }
+  .status--new {
+    border-style: dashed;
+  }
+</style>

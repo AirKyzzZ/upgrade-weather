@@ -1,0 +1,97 @@
+---
+import type { Forecast } from '../lib/forecast';
+import { OUTCOME_LABELS, formatPercent } from '../lib/format';
+import { OUTCOMES } from '../lib/schemas';
+
+interface Props {
+  forecast: Forecast;
+  legend?: boolean;
+  size?: 'sm' | 'lg';
+}
+
+const { forecast, legend = false, size = 'sm' } = Astro.props;
+const label = OUTCOMES.filter((outcome) => forecast.counts[outcome] > 0)
+  .map((outcome) => `${forecast.counts[outcome]} ${OUTCOME_LABELS[outcome].toLowerCase()}`)
+  .join(', ');
+---
+
+<div class={`outcomes outcomes--${size}`}>
+  <div class="bar" role="img" aria-label={label || 'No reports'}>
+    {
+      OUTCOMES.filter((outcome) => forecast.counts[outcome] > 0).map((outcome) => (
+        <span class={`segment outcome-${outcome}`} style={`flex-grow: ${forecast.counts[outcome]}`} />
+      ))
+    }
+  </div>
+  {
+    legend && (
+      <ul class="legend">
+        {OUTCOMES.map((outcome) => (
+          <li class:list={[{ empty: forecast.counts[outcome] === 0 }]}>
+            <span class={`dot outcome-${outcome}`} />
+            <span class="name">{OUTCOME_LABELS[outcome]}</span>
+            <span class="value">
+              {forecast.counts[outcome]}
+              <span class="share">{formatPercent(forecast.shares[outcome])}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</div>
+
+<style>
+  .bar {
+    display: flex;
+    gap: 2px;
+    height: 8px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: var(--line);
+  }
+  .outcomes--lg .bar {
+    height: 14px;
+    gap: 3px;
+  }
+  .segment {
+    flex-basis: 0;
+    background: var(--outcome);
+  }
+  .legend {
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+    gap: 0.5rem 1.25rem;
+  }
+  .legend li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+  }
+  .legend li.empty {
+    opacity: 0.45;
+  }
+  .dot {
+    width: 0.65rem;
+    height: 0.65rem;
+    border-radius: 3px;
+    background: var(--outcome);
+  }
+  .name {
+    color: var(--muted);
+  }
+  .value {
+    margin-left: auto;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .share {
+    margin-left: 0.35rem;
+    font-weight: 400;
+    color: var(--muted);
+  }
+</style>

@@ -1,0 +1,33 @@
+---
+import { OUTCOME_LABELS } from '../lib/format';
+import type { Outcome } from '../lib/schemas';
+
+interface Props {
+  outcome: Outcome;
+}
+
+const { outcome } = Astro.props;
+---
+
+<span class={`badge outcome-${outcome}`}><span class="dot"></span>{OUTCOME_LABELS[outcome]}</span>
+
+<style>
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.15rem 0.55rem 0.15rem 0.45rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--outcome-ink);
+    background: color-mix(in oklab, var(--outcome) 16%, transparent);
+  }
+  .dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--outcome);
+  }
+</style>
