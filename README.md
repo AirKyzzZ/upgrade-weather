@@ -106,6 +106,16 @@ When reports pour in, maintainers cannot read every line of YAML. These are the 
 
 **12. Link checking.** Every URL in `sources` must answer. *Value:* sources are the proof behind a report; dead ones erode trust. *How:* `lychee` on changed files in the PR, plus a monthly run over the whole collection that opens an issue.
 
+### Scoring and annotation
+
+**13. Outlier detection.** Compare a new report with the others on its path: `time_spent_minutes` ten times the median, `smooth` on a path where most reports are `broken`, or gotchas nobody else mentions. *Value:* points the reviewer at the one report in twenty that deserves a careful read. *How:* a script computes median and spread per path and posts an annotation comment; it never blocks, a surprising report can be the first to spot a real regression.
+
+**14. Contributor reputation.** Count each author's merged reports and confirmed gotchas (`/me-too` from others). *Value:* trusted reporters get a light review and newcomers a closer one, so review time goes where the risk is. *How:* computed from the Git history in a workflow, exposed as a `trusted` label; later, auto-merge for trusted authors when every check is green.
+
+**15. Auto-labelling.** Label PRs by product, outcome and risk (`needs-human`, `first-contribution`). *Value:* maintainers filter the queue to their products or to the risky ones. *How:* `actions/labeler` on paths for products, a small script reading the YAML for outcome.
+
+**16. AI triage.** An LLM summarises long `details`, clusters gotchas that describe the same problem under different ids, and scores report quality (specific, reproducible, sourced). *Value:* the largest time saver at scale, especially for gotcha dedup across hundreds of reports. *How:* a workflow calling a model API with the diff and the existing gotchas of the path, output as a PR comment, never a merge decision. Lowest priority because it needs an API key, a budget and guardrails against prompt injection in report text. The [skills](skills/) describe the same procedures for a human-supervised agent today.
+
 ## Credits
 
 - Maxime M.
