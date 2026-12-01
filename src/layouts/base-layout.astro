@@ -1,0 +1,406 @@
+---
+import { href } from '../lib/format';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description = 'Community field reports on infrastructure upgrades, aggregated into a forecast per upgrade path.' } = Astro.props;
+const fullTitle = title ? `${title} · Upgrade Weather` : 'Upgrade Weather · check the forecast before you upgrade';
+const current = Astro.url.pathname.replace(/\/$/, '');
+const nav = [
+  { label: 'Forecasts', path: '/' },
+  { label: 'Gotchas', path: '/gotchas' },
+  { label: 'Contribute', path: '/contribute' },
+];
+const isCurrent = (path: string) => current === href(path).replace(/\/$/, '');
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="icon" type="image/svg+xml" href={href('/favicon.svg')} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href={href('/')}>
+          <svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="24" cy="24" r="11" fill="var(--sun)"></circle>
+            <path d="M22 52h26a10 10 0 0 0 1-20 13 13 0 0 0-25 1 9.5 9.5 0 0 0-2 19z" fill="var(--ink)"></path>
+          </svg>
+          <span>Upgrade Weather</span>
+        </a>
+        <nav aria-label="Main">
+          <ul>
+            {
+              nav.map((item) => (
+                <li>
+                  <a href={href(item.path)} aria-current={isCurrent(item.path) ? 'page' : undefined}>
+                    {item.label}
+                  </a>
+                </li>
+              ))
+            }
+            <li>
+              <a class="gh" href="https://github.com/AirKyzzZ/upgrade-weather" aria-label="GitHub repository">
+                <svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true">
+                  <path
+                    fill="currentColor"
+                    d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"
+                  ></path>
+                </svg>
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p>
+          Upgrade Weather is a community project. Reports are YAML files in <a
+            href="https://github.com/AirKyzzZ/upgrade-weather">the GitHub repository</a
+          >, reviewed like code.
+        </p>
+        <p class="muted">Forecasts are only as good as the reports behind them. Always read the release notes.</p>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --bg: #f6f5f1;
+    --surface: #ffffff;
+    --surface-2: #efede7;
+    --ink: #14161b;
+    --muted: #5e6471;
+    --line: #e2dfd6;
+    --accent: #2453d6;
+    --accent-ink: #ffffff;
+    --sky-top: #d7e6ff;
+    --glow: rgb(245 165 36 / 0.22);
+    --sun: #f5a524;
+    --cloud: #b9c2d0;
+    --storm-cloud: #4c5466;
+    --bolt: #ffc83a;
+    --smooth: #2e9d68;
+    --smooth-ink: #1d6e48;
+    --minor: #e1a91c;
+    --minor-ink: #8a6304;
+    --broken: #e05a2f;
+    --broken-ink: #ad3d17;
+    --rolled-back: #8a46d4;
+    --rolled-back-ink: #6a2db0;
+    --status-open: #ad3d17;
+    --status-fixed: #1d6e48;
+    --shadow: 0 1px 2px rgb(20 22 27 / 0.04), 0 8px 24px -12px rgb(20 22 27 / 0.12);
+    --radius: 14px;
+    --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+    color-scheme: light dark;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b0e15;
+      --surface: #131824;
+      --surface-2: #1a2030;
+      --ink: #e9ecf3;
+      --muted: #9aa3b5;
+      --line: #252d3f;
+      --accent: #8fb0ff;
+      --accent-ink: #0b0e15;
+      --sky-top: #141c33;
+    --glow: rgb(255 180 61 / 0.07);
+      --sun: #ffb43d;
+      --cloud: #737e95;
+      --storm-cloud: #8a94aa;
+      --bolt: #ffd257;
+      --smooth: #43c287;
+      --smooth-ink: #6fdcaa;
+      --minor: #f0c14b;
+      --minor-ink: #f5d27a;
+      --broken: #ff7a50;
+      --broken-ink: #ff9a7a;
+      --rolled-back: #b07cf0;
+      --rolled-back-ink: #c9a3f7;
+      --status-open: #ff9a7a;
+      --status-fixed: #6fdcaa;
+      --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 30px -14px rgb(0 0 0 / 0.6);
+    }
+  }
+
+  .outcome-smooth {
+    --outcome: var(--smooth);
+    --outcome-ink: var(--smooth-ink);
+  }
+  .outcome-minor {
+    --outcome: var(--minor);
+    --outcome-ink: var(--minor-ink);
+  }
+  .outcome-broken {
+    --outcome: var(--broken);
+    --outcome-ink: var(--broken-ink);
+  }
+  .outcome-rolled-back {
+    --outcome: var(--rolled-back);
+    --outcome-ink: var(--rolled-back-ink);
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  main {
+    flex: 1;
+  }
+
+  h1,
+  h2,
+  h3 {
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+
+  a {
+    color: var(--accent);
+    text-underline-offset: 0.18em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  code,
+  pre,
+  .mono {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+  }
+
+  .wrap {
+    width: min(100% - 2rem, 72rem);
+    margin-inline: auto;
+  }
+
+  .muted {
+    color: var(--muted);
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .eyebrow {
+    margin: 0 0 0.75rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  .section {
+    padding-block: 3rem;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+  }
+
+  .section-head h2 {
+    font-size: 1.35rem;
+  }
+
+  .crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0 0 1.25rem;
+    padding: 0;
+    list-style: none;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  .crumbs li + li::before {
+    content: '/';
+    margin-right: 0.4rem;
+    opacity: 0.5;
+  }
+
+  .crumbs a {
+    color: inherit;
+  }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.7rem 1.1rem;
+    border-radius: 10px;
+    background: var(--ink);
+    color: var(--bg);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .button--ghost {
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--line);
+  }
+
+  pre {
+    margin: 0;
+    padding: 0.9rem 1rem;
+    overflow-x: auto;
+    border-radius: 10px;
+    background: #10131b;
+    color: #e6e9f0;
+    font-size: 0.85rem;
+    line-height: 1.6;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+</style>
+
+<style>
+  .skip {
+    position: absolute;
+    left: 1rem;
+    top: -3rem;
+    padding: 0.5rem 0.8rem;
+    background: var(--ink);
+    color: var(--bg);
+    border-radius: 8px;
+    z-index: 10;
+  }
+  .skip:focus {
+    top: 1rem;
+  }
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: color-mix(in oklab, var(--bg) 82%, transparent);
+    backdrop-filter: saturate(1.4) blur(10px);
+    border-bottom: 1px solid color-mix(in oklab, var(--line) 70%, transparent);
+  }
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    height: 3.75rem;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--ink);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+  }
+  nav ul {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  nav a {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.4rem 0.7rem;
+    border-radius: 8px;
+    color: var(--muted);
+    font-size: 0.92rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  nav a:hover,
+  nav a[aria-current='page'] {
+    color: var(--ink);
+    background: var(--surface-2);
+  }
+  .site-footer {
+    margin-top: 4rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.9rem;
+  }
+  .footer-inner {
+    padding-block: 2rem;
+  }
+  .footer-inner p {
+    margin: 0 0 0.4rem;
+  }
+  @media (max-width: 34rem) {
+    .brand span {
+      display: none;
+    }
+  }
+</style>
