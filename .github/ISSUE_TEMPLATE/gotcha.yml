@@ -1,0 +1,67 @@
+name: Gotcha
+description: Discuss a known issue that hits several people on the same upgrade path.
+title: "[gotcha] <product>/<id>"
+labels: ["gotcha"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Search existing `gotcha` issues first. If it already exists, comment `/me-too` there instead.
+        Commands available in comments: `/me-too`, `/fixed-in <version>`, `/stale` (maintainers only).
+  - type: input
+    id: product
+    attributes:
+      label: Product
+      placeholder: proxmox-ve
+    validations:
+      required: true
+  - type: input
+    id: id
+    attributes:
+      label: Gotcha id
+      description: kebab-case, the same id reports use in their `gotchas` list.
+      placeholder: docker-repo-conflict
+    validations:
+      required: true
+  - type: input
+    id: title
+    attributes:
+      label: Title
+      placeholder: apt fails because of the Docker repository
+    validations:
+      required: true
+  - type: input
+    id: affects_from
+    attributes:
+      label: Affects upgrades from
+      placeholder: "8.4"
+    validations:
+      required: true
+  - type: input
+    id: affects_to
+    attributes:
+      label: Affects upgrades to
+      placeholder: "9.0"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happens
+      description: Symptoms, error messages, who is affected.
+    validations:
+      required: true
+  - type: textarea
+    id: fix
+    attributes:
+      label: Workaround
+      render: shell
+    validations:
+      required: false
+  - type: textarea
+    id: reports
+    attributes:
+      label: Related reports
+      description: Links or paths of reports that mention this gotcha.
+    validations:
+      required: false
