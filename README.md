@@ -23,6 +23,38 @@ Three pages: the home page with trending upgrade paths, the forecast for one upg
 
 ![Upgrade Weather mockup: home, upgrade path and report pages](docs/mockup.png)
 
+## Contributing
+
+Everything on the site is a YAML file in this repository, so every contribution is a pull request. Three ways in:
+
+- **Issue form**, for anyone. Fill in the [Upgrade report form](https://github.com/AirKyzzZ/upgrade-weather/issues/new?template=upgrade-report.yml). A workflow turns the issue into a pull request titled `report: <product> <from> -> <to>` that closes the issue.
+- **Direct pull request**, for people at ease with Git. Add `src/content/reports/<product>/<from>-to-<to>/<yyyy-mm-dd>-<handle>.yaml` using the template in [CONTRIBUTING.md](CONTRIBUTING.md).
+- **Gotcha issues**, for problems many people hit. Each known gotcha has an issue labelled `gotcha` where comments drive the data through GitOps commands:
+
+| Command | Who | Effect |
+|---|---|---|
+| `/me-too` | anyone | increments the gotcha's `me_too` counter |
+| `/fixed-in <version>` | anyone | marks it fixed in that version |
+| `/stale` | maintainers | marks it stale, hidden from forecasts |
+
+The bot commits each change to the gotcha file, so the site is rebuilt with the new counts.
+
+```mermaid
+flowchart LR
+  A[Issue form] -->|bot writes YAML| C[Pull request]
+  B[Direct PR] --> C
+  S[Slash command on a gotcha issue] -->|bot commits| G
+  C --> D{CI checks}
+  D -->|fail| E[Bot comment, contributor fixes]
+  E --> C
+  D -->|pass| F[Maintainer review]
+  F -->|changes requested| E
+  F -->|approve| G[Merge to main]
+  G --> H[Site rebuilt and deployed to GitHub Pages]
+```
+
+The full how-to, field reference and ground rules are in [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Credits
 
 - Maxime M.
