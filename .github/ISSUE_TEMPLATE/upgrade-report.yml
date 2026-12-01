@@ -1,0 +1,130 @@
+name: Upgrade report
+description: Share how an upgrade went. A bot turns this form into a pull request with your report file.
+title: "report: <product> <from> -> <to>"
+labels: ["report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for sharing. Every field maps to one key of the report YAML, and your GitHub handle becomes the `author`.
+        Do not paste secrets, internal hostnames or IP addresses: CI scans every report and rejects leaks.
+  - type: input
+    id: product
+    attributes:
+      label: Product
+      description: Product slug, as in `src/content/products/<slug>.yaml`.
+      placeholder: proxmox-ve
+    validations:
+      required: true
+  - type: input
+    id: from
+    attributes:
+      label: From version
+      placeholder: "8.4"
+    validations:
+      required: true
+  - type: input
+    id: to
+    attributes:
+      label: To version
+      placeholder: "9.0"
+    validations:
+      required: true
+  - type: input
+    id: date
+    attributes:
+      label: Date of the upgrade
+      description: YYYY-MM-DD
+      placeholder: "2026-11-20"
+    validations:
+      required: true
+  - type: dropdown
+    id: environment_kind
+    attributes:
+      label: Environment kind
+      options:
+        - homelab
+        - staging
+        - production
+    validations:
+      required: true
+  - type: input
+    id: environment_platform
+    attributes:
+      label: Platform
+      description: Hardware, topology, storage. Keep it generic.
+      placeholder: 3-node cluster, bare metal, ZFS
+    validations:
+      required: true
+  - type: input
+    id: environment_scale
+    attributes:
+      label: Scale
+      placeholder: 12 VMs, 20 LXC
+    validations:
+      required: false
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: Outcome
+      description: "smooth: nothing to fix. minor: small manual fixes. broken: service down until fixed. rolled-back: you reverted."
+      options:
+        - smooth
+        - minor
+        - broken
+        - rolled-back
+    validations:
+      required: true
+  - type: input
+    id: time_spent_minutes
+    attributes:
+      label: Time spent (minutes)
+      placeholder: "90"
+    validations:
+      required: true
+  - type: input
+    id: summary
+    attributes:
+      label: Summary
+      description: One sentence, 140 characters max.
+      placeholder: Docker repo broke apt, the rest of the cluster went fine.
+    validations:
+      required: true
+  - type: textarea
+    id: gotchas
+    attributes:
+      label: Gotchas
+      description: YAML list. `id` is kebab-case; reuse an existing gotcha id when it is the same problem. `fix` is optional and linted by shellcheck.
+      render: yaml
+      placeholder: |
+        - id: docker-repo-conflict
+          title: "apt fails because of the Docker repository"
+          fix: |
+            sed -i 's/bookworm/trixie/g' /etc/apt/sources.list.d/docker.list
+            apt update
+    validations:
+      required: false
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Longer write-up, markdown.
+    validations:
+      required: false
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources
+      description: One URL per line (release notes, forum threads, your blog post).
+      placeholder: https://pve.proxmox.com/wiki/Upgrade_from_8_to_9
+    validations:
+      required: false
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Checks
+      options:
+        - label: This report contains no secrets, credentials or private hostnames.
+          required: true
+        - label: I agree that this report is published publicly on Upgrade Weather.
+          required: true
