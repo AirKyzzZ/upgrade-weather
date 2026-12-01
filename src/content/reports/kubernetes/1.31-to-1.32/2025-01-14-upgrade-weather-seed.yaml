@@ -1,0 +1,30 @@
+product: kubernetes
+from: "1.31"
+to: "1.32"
+date: 2025-01-14
+author: upgrade-weather-seed
+environment:
+  kind: staging
+  platform: "kubeadm, 3 control plane and 4 worker nodes, Ubuntu 22.04"
+  scale: "about 120 pods"
+outcome: minor
+time_spent_minutes: 150
+summary: "kubeadm upgrade was fine once apt pointed at the v1.32 repo; a vendored FlowSchema on flowcontrol v1beta3 failed to apply."
+gotchas:
+  - id: pkgs-k8s-io-minor-repo
+    title: "pkgs.k8s.io repo is per minor version"
+    fix: |
+      sed -i 's#/v1.31/#/v1.32/#' /etc/apt/sources.list.d/kubernetes.list
+      apt-get update
+  - id: flowcontrol-v1beta3-removed
+    title: "flowcontrol.apiserver.k8s.io/v1beta3 no longer served"
+    fix: |
+      grep -rl 'flowcontrol.apiserver.k8s.io/v1beta3' manifests/ | xargs sed -i 's#flowcontrol.apiserver.k8s.io/v1beta3#flowcontrol.apiserver.k8s.io/v1#'
+details: |
+  The community package repositories are split per Kubernetes minor version, so `apt` kept offering 1.31 packages until the repository line was changed to v1.32.
+  Kubernetes 1.32 stopped serving `flowcontrol.apiserver.k8s.io/v1beta3` for FlowSchema and PriorityLevelConfiguration; the `v1` API has been available since 1.29.
+  Existing objects in the cluster were fine, only the manifest in our GitOps repo needed its `apiVersion` bumped.
+sources:
+  - https://kubernetes.io/docs/reference/using-api/deprecation-guide/
+  - https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/change-package-repository/
+  - https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade/
