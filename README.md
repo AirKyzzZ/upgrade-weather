@@ -55,6 +55,29 @@ flowchart LR
 
 The full how-to, field reference and ground rules are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Moderation
+
+When reports pour in, maintainers cannot read every line of YAML. These are the options we considered to secure, filter, annotate and score contributions, in decreasing priority. Priority weighs risk removed and review time saved against implementation cost. The last column tracks what the CI pipeline of atelier 2 actually implements.
+
+| # | Option | Value | Feasibility | Atelier 2 |
+|---|---|---|---|---|
+| 1 | Schema validation | blocks every malformed report before a human looks at it | easy, zod schema plus `pnpm validate` | planned |
+| 2 | Cross-file consistency | no orphan product, misplaced file or broken link to a gotcha | easy, same validator | planned |
+| 3 | Version existence | catches typos and impossible upgrades (`9.0 -> 8.4`) | easy, endoflife.date API | planned |
+| 4 | Secret and PII scanning | stops credential and hostname leaks, the worst failure for a public repo | easy, gitleaks action | planned |
+| 5 | Dangerous command detection | protects readers who copy paste `fix` snippets | medium, shellcheck plus a blocklist | planned |
+| 6 | Duplicate detection | avoids double counting in forecasts | easy for exact, medium for near duplicates | planned |
+| 7 | Required review and branch protection | a human signs off on everything that ships | trivial, GitHub settings | planned |
+| 8 | CODEOWNERS per product | routes each report to someone who knows the product | trivial, one file | planned |
+| 9 | First-time contributor gating | stops drive-by spam and workflow abuse | easy, GitHub setting plus a label | planned |
+| 10 | Scheduled EOL archival | keeps forecasts relevant as versions age out | easy, weekly cron | planned |
+| 11 | Rate limiting | caps floods from one account | easy, count open PRs per author | planned |
+| 12 | Link checking | no dead `sources` | easy, lychee | planned |
+| 13 | Outlier detection | flags reports that contradict the forecast for a closer look | medium, stats over the collection | planned |
+| 14 | Contributor reputation | trusted reporters get faster reviews, newcomers get more care | medium, count merged reports | planned |
+| 15 | Auto-labelling | sortable queue by product, outcome and risk | easy, labeler action | planned |
+| 16 | AI triage | summaries, dedup clustering of gotchas, quality score | hard, needs an API key and a budget | planned |
+
 ## Credits
 
 - Maxime M.
