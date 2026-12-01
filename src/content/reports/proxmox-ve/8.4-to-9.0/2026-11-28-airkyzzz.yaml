@@ -1,0 +1,20 @@
+product: proxmox-ve
+from: "8.4"
+to: "9.0"
+date: 2026-11-28
+author: airkyzzz
+environment:
+  kind: homelab
+  platform: 2-node cluster, mini PCs, ext4
+outcome: minor
+time_spent_minutes: 50
+summary: Network interface names changed after reboot, pinned them and the rest went fine.
+gotchas:
+  - id: pve-nic-names-changed
+    title: Network interface names change after the upgrade
+    fix: |
+      pve-network-interface-pinning generate
+      reboot
+details: Test report generated from an issue form to check the bot.
+sources:
+  - https://pve.proxmox.com/wiki/Upgrade_from_8_to_9
