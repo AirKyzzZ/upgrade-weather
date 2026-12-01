@@ -1,0 +1,21 @@
+product: <product-slug>
+from: "<from-version>"
+to: "<to-version>"
+date: <yyyy-mm-dd>
+author: <github-handle-lowercase>
+environment:
+  kind: <homelab|staging|production>
+  platform: "<hardware, topology, storage, no hostnames>"
+  scale: "<rough size, optional, delete the line if unknown>"
+outcome: <smooth|minor|broken|rolled-back>
+time_spent_minutes: <integer>
+summary: "<one sentence, 140 characters max>"
+gotchas:
+  - id: <kebab-case-id, reuse an existing one when it is the same problem>
+    title: "<what went wrong, as a short sentence>"
+    fix: |
+      <commands the user actually ran, optional>
+details: |
+  <optional markdown write-up: what was done, in what order, what broke, how it was fixed>
+sources:
+  - <https://url-the-user-actually-used>
