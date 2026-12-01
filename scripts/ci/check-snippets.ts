@@ -27,7 +27,9 @@ for (const { file, report } of loadChangedReports()) {
     const lint = spawnSync('shellcheck', ['--shell=bash', '--severity=warning', '--format=gcc', script], {
       encoding: 'utf8',
     });
-    if (lint.error) throw new Error(`could not run shellcheck: ${lint.error.message}`);
+    if (lint.error || (lint.status !== 0 && lint.status !== 1)) {
+      throw new Error(`shellcheck failed on ${where}: ${lint.error?.message ?? lint.stderr}`);
+    }
     const findings = lint.stdout
       .split('\n')
       .filter(Boolean)
