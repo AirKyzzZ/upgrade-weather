@@ -162,6 +162,29 @@ pre .c { color: var(--muted); }
 .card-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--border); }
 .card-head h3 { font-size: 15px; }
 .card-head span { font-size: 12.5px; color: var(--muted); }
+
+.report { display: grid; grid-template-columns: 1fr 340px; gap: 32px; margin-top: 22px; }
+.report-head { display: flex; gap: 14px; align-items: center; }
+.report-head .avatar { width: 44px; height: 44px; font-size: 15px; }
+.report h2 { font-size: 28px; letter-spacing: -0.025em; line-height: 1.2; }
+.byline { font-size: 13.5px; color: var(--muted); margin-top: 4px; }
+.lead { font-size: 18px; line-height: 1.55; margin-top: 24px; padding-left: 16px; border-left: 3px solid var(--minor); }
+.report h4 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin: 32px 0 12px; }
+.prose { font-size: 15px; line-height: 1.7; }
+.prose p + p { margin-top: 12px; }
+.prose code { font: 13px var(--mono); background: var(--subtle); border: 1px solid var(--border); padding: 1px 5px; border-radius: 5px; }
+.g-item { padding: 16px 18px; }
+.g-item + .g-item { border-top: 1px solid var(--border); }
+.g-link { font-size: 12.5px; color: var(--accent); margin-top: 4px; }
+.facts { padding: 6px 0; }
+.fact { display: flex; justify-content: space-between; gap: 12px; padding: 11px 18px; font-size: 13.5px; border-top: 1px solid var(--border); }
+.fact:first-child { border-top: 0; }
+.fact span:first-child { color: var(--muted); }
+.fact span:last-child { text-align: right; font-weight: 500; }
+.aside { display: flex; flex-direction: column; gap: 14px; }
+.sources a { display: block; font-size: 13px; color: var(--accent); padding: 4px 0; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.yaml-hint { padding: 16px 18px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+.yaml-hint .mono { color: var(--text); font-size: 12px; word-break: break-all; }
 </style>
 </head>
 <body>
@@ -338,6 +361,74 @@ pre .c { color: var(--muted); }
           </div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="label">03 Field report <span>light theme</span></div>
+    <div class="window theme-light">
+      <div class="chrome"><div class="dots"><i></i><i></i><i></i></div><div class="url">airkyzzz.github.io/upgrade-weather/proxmox-ve/8.4-to-9.0/2026-11-20-airkyzzz/</div></div>
+      <nav class="nav">
+        <div class="brand"><svg><use href="#cloudy"/></svg>Upgrade Weather</div>
+        <div class="nav-links"><b>Upgrade paths</b><span>Products</span><span>Gotchas</span><span>Contribute</span></div>
+        <div class="nav-right"><span class="btn">GitHub</span><span class="btn btn-primary">Submit a report</span></div>
+      </nav>
+      <div class="page">
+        <div class="crumbs"><span>Proxmox VE</span><span>/</span><span>8.4 &rarr; 9.0</span><span>/</span><b>Report by @airkyzzz</b></div>
+        <div class="report">
+          <div>
+            <div class="report-head">
+              <div class="avatar" style="background:#3b6fd8">AK</div>
+              <div>
+                <h2>Docker repo broke apt, the rest went fine</h2>
+                <div class="byline">@airkyzzz &middot; 20 Nov 2026 &middot; homelab &middot; <span class="pill o-minor">minor</span></div>
+              </div>
+            </div>
+            <p class="lead">Three-node cluster upgraded in 90 minutes. pve8to9 was green, but apt stopped on the leftover Docker repository pointing at bookworm.</p>
+
+            <h4>Gotchas</h4>
+            <div class="card">
+              <div class="g-item">
+                <div class="gotcha-top"><div class="grow"><div class="title">apt fails because of the Docker repository</div><div class="g-link">docker-repo-conflict &middot; 9 people hit this</div></div><span class="metoo">+ me too</span></div>
+                <pre>sed -i 's/bookworm/trixie/g' /etc/apt/sources.list.d/docker.list
+apt update</pre>
+              </div>
+              <div class="g-item">
+                <div class="gotcha-top"><div class="grow"><div class="title">Web UI cached the old version until a hard refresh</div><div class="g-link">new gotcha, not linked yet</div></div></div>
+              </div>
+            </div>
+
+            <h4>Details</h4>
+            <div class="prose">
+              <p>Followed the official guide node by node, migrating guests off each node before running <code>apt dist-upgrade</code>. The first node failed halfway because <code>docker.list</code> still targeted bookworm, so apt refused to resolve dependencies.</p>
+              <p>After fixing the repository, the upgrade finished cleanly. ZFS pools imported without intervention and all 32 guests came back on their original nodes.</p>
+            </div>
+          </div>
+
+          <div class="aside">
+            <div class="card facts">
+              <div class="fact"><span>Product</span><span>Proxmox VE</span></div>
+              <div class="fact"><span>Upgrade</span><span class="mono">8.4 &rarr; 9.0</span></div>
+              <div class="fact"><span>Outcome</span><span><span class="pill o-minor">minor</span></span></div>
+              <div class="fact"><span>Time spent</span><span>90 min</span></div>
+              <div class="fact"><span>Environment</span><span>homelab</span></div>
+              <div class="fact"><span>Platform</span><span>3-node cluster, bare metal, ZFS</span></div>
+              <div class="fact"><span>Scale</span><span>12 VMs, 20 LXC</span></div>
+            </div>
+            <div class="card yaml-hint">
+              <div style="font-weight:600;color:var(--text);margin-bottom:6px">Source file</div>
+              <div class="mono">src/content/reports/proxmox-ve/8.4-to-9.0/2026-11-20-airkyzzz.yaml</div>
+              <div style="margin-top:12px;display:flex;gap:8px"><span class="btn">View YAML</span><span class="btn">Suggest an edit</span></div>
+            </div>
+            <div class="card yaml-hint sources">
+              <div style="font-weight:600;color:var(--text);margin-bottom:6px">Sources</div>
+              <a>pve.proxmox.com/wiki/Upgrade_from_8_to_9</a>
+              <a>forum.proxmox.com/threads/docker-repo-trixie</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="footer"><span>Static site built from github.com/AirKyzzZ/upgrade-weather</span><span>Every report is a pull request</span></div>
     </div>
   </section>
 </main>
