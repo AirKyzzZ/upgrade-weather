@@ -1,0 +1,248 @@
+---
+import OutcomeBadge from '../../components/outcome-badge.astro';
+import StatusBadge from '../../components/status-badge.astro';
+import BaseLayout from '../../layouts/base-layout.astro';
+import { loadSite, pathSlug, type Gotcha, type Product, type Report } from '../../lib/content';
+import { formatDate, formatMinutes, href } from '../../lib/format';
+
+export async function getStaticPaths() {
+  const { reports, productById, gotchas } = await loadSite();
+  return reports.map((report) => ({
+    params: { slug: report.id },
+    props: {
+      report,
+      product: productById.get(report.data.product.id),
+      known: gotchas.filter((gotcha) => gotcha.data.product.id === report.data.product.id),
+    },
+  }));
+}
+
+interface Props {
+  report: Report;
+  product: Product | undefined;
+  known: Gotcha[];
+}
+
+const { report, product, known } = Astro.props;
+if (!product) throw new Error(`Report ${report.id} references an unknown product`);
+const { data } = report;
+const name = product.data.name;
+const forecastUrl = href(`/products/${product.id}/${pathSlug(data.from, data.to)}`);
+const isSeed = data.author === 'upgrade-weather-seed';
+const paragraphs = (data.details ?? '').split(/\n\s*\n/).map((paragraph) => paragraph.trim()).filter(Boolean);
+const knownById = new Map(known.map((gotcha) => [gotcha.data.id, gotcha.data]));
+const sourceFile = `https://github.com/AirKyzzZ/upgrade-weather/blob/main/src/content/reports/${report.id}.yaml`;
+---
+
+<BaseLayout title={`${name} ${data.from} → ${data.to} report`} description={data.summary}>
+  <article class="wrap report">
+    <ol class="crumbs">
+      <li><a href={href('/')}>Forecasts</a></li>
+      <li><a href={href(`/products/${product.id}`)}>{name}</a></li>
+      <li><a href={forecastUrl}>{data.from} → {data.to}</a></li>
+      <li aria-current="page">Report</li>
+    </ol>
+
+    <header>
+      <div class="badges">
+        <OutcomeBadge outcome={data.outcome} />
+        {isSeed && <span class="seed">Seed data</span>}
+      </div>
+      <h1>{data.summary}</h1>
+      <p class="byline muted">
+        <span>{name} <span class="mono">{data.from} → {data.to}</span></span>
+        <span>{isSeed ? 'Compiled from public sources' : <a href={`https://github.com/${data.author}`}>@{data.author}</a>}</span>
+        <time datetime={data.date.toISOString().slice(0, 10)}>{formatDate(data.date)}</time>
+      </p>
+    </header>
+
+    <dl class="card facts">
+      <div>
+        <dt>Environment</dt>
+        <dd class="cap">{data.environment.kind}</dd>
+      </div>
+      <div>
+        <dt>Platform</dt>
+        <dd>{data.environment.platform}</dd>
+      </div>
+      {
+        data.environment.scale && (
+          <div>
+            <dt>Scale</dt>
+            <dd>{data.environment.scale}</dd>
+          </div>
+        )
+      }
+      <div>
+        <dt>Time spent</dt>
+        <dd>{formatMinutes(data.time_spent_minutes)}</dd>
+      </div>
+    </dl>
+
+    {
+      paragraphs.length > 0 && (
+        <section class="details">
+          <h2>What happened</h2>
+          {paragraphs.map((paragraph) => (
+            <p>{paragraph}</p>
+          ))}
+        </section>
+      )
+    }
+
+    {
+      data.gotchas && data.gotchas.length > 0 && (
+        <section>
+          <h2>Gotchas</h2>
+          <ul class="gotchas">
+            {data.gotchas.map((gotcha) => {
+              const entry = knownById.get(gotcha.id);
+              return (
+                <li class="card">
+                  <div class="gotcha-head">
+                    <h3>{gotcha.title}</h3>
+                    {entry ? <StatusBadge status={entry.status} fixedIn={entry.fixed_in} /> : <StatusBadge status="new" />}
+                  </div>
+                  <p class="muted small">
+                    <code>{gotcha.id}</code>
+                    {entry && <span> · {entry.me_too} me too</span>}
+                  </p>
+                  {gotcha.fix && <pre><code>{gotcha.fix.trimEnd()}</code></pre>}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      data.sources && data.sources.length > 0 && (
+        <section>
+          <h2>Sources</h2>
+          <ul class="sources">
+            {data.sources.map((source) => (
+              <li>
+                <a href={source}>{source.replace(/^https?:\/\//, '')}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    <footer class="report-foot">
+      <a class="button button--ghost" href={forecastUrl}>← Back to the {data.from} → {data.to} forecast</a>
+      <a class="muted" href={sourceFile}>View YAML on GitHub</a>
+    </footer>
+  </article>
+</BaseLayout>
+
+<style>
+  .report {
+    max-width: 48rem;
+    padding-top: 2rem;
+  }
+  .badges {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+  .seed {
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    border: 1px dashed var(--line);
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+  h1 {
+    margin: 0.9rem 0 0.6rem;
+    font-size: clamp(1.6rem, 3.5vw, 2.2rem);
+    font-weight: 700;
+  }
+  .byline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.6rem;
+    margin: 0;
+  }
+  .byline > * + *::before {
+    content: '·';
+    margin-right: 0.6rem;
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: 1rem;
+    margin: 2rem 0;
+    padding: 1.1rem 1.25rem;
+  }
+  dt {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  dd {
+    margin: 0.15rem 0 0;
+    font-weight: 600;
+  }
+  .cap {
+    text-transform: capitalize;
+  }
+  section {
+    margin-top: 2rem;
+  }
+  h2 {
+    margin-bottom: 0.8rem;
+    font-size: 1.15rem;
+  }
+  .details p {
+    margin: 0 0 0.9rem;
+    font-size: 1.05rem;
+  }
+  .gotchas {
+    display: grid;
+    gap: 0.75rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .gotchas li {
+    padding: 1rem 1.15rem;
+  }
+  .gotcha-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  h3 {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  .small {
+    margin: 0.3rem 0 0;
+    font-size: 0.82rem;
+  }
+  pre {
+    margin-top: 0.75rem;
+  }
+  .sources {
+    margin: 0;
+    padding-left: 1.1rem;
+    word-break: break-word;
+  }
+  .sources li + li {
+    margin-top: 0.3rem;
+  }
+  .report-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.9rem;
+  }
+</style>
