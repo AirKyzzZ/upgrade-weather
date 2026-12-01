@@ -88,13 +88,14 @@ If a gotcha with the same `id` already exists in `src/content/gotchas/<product>/
 ```bash
 git switch -c report/proxmox-ve-8.4-to-9.0
 pnpm install
+pnpm validate
 pnpm build
 git add src/content/reports
 git commit -m "report: proxmox-ve 8.4 -> 9.0"
 git push -u origin report/proxmox-ve-8.4-to-9.0
 ```
 
-`pnpm build` validates every content file against the schema, so a passing build locally means the schema check will pass in CI. Title the pull request `report: <product> <from> -> <to>`.
+`pnpm validate` checks every content file against the schema, then the cross-file rules: the path matches the content, the product exists, no duplicate report for the same author, path and date. It also lists the gotcha ids that are new. `pnpm build` makes sure the site still renders. Title the pull request `report: <product> <from> -> <to>`.
 
 ## 3. Discuss gotchas with slash commands
 
