@@ -122,6 +122,19 @@ When reports pour in, maintainers cannot read every line of YAML. These are the 
 
 **16. AI triage.** An LLM summarises long `details`, clusters gotchas that describe the same problem under different ids, and scores report quality (specific, reproducible, sourced). *Value:* the largest time saver at scale, especially for gotcha dedup across hundreds of reports. *How:* a workflow calling a model API with the diff and the existing gotchas of the path, output as a PR comment, never a merge decision. Lowest priority because it needs an API key, a budget and guardrails against prompt injection in report text. The [skills](skills/) describe the same procedures for a human-supervised agent today.
 
+### Skipped options
+
+- **Near-duplicate detection (6).** Exact duplicates are caught. A similarity threshold on summaries needs real data to tune, and with two to four reports per path today it would mostly produce false positives.
+- **Author matches the PR author (2).** Enforced by construction in the report bot, which writes the issue author's handle. On direct PRs it would break legitimate cases like a maintainer committing a report for someone, so review covers it.
+- **Custom gitleaks rules for IPs and hostnames (4).** Default rules only. Public IPs and FQDNs appear legitimately in `sources` and `fix` snippets, so a generic rule would fail many legitimate reports.
+- **Required review and branch protection (7).** The team is two people merging their own workshop PRs, and the slash command bot pushes straight to `main` with `GITHUB_TOKEN`, which branch protection would block without a GitHub App or a personal token to bypass it. To turn on once outside contributors show up.
+- **CODEOWNERS (8).** No per-product volunteer yet, both maintainers would own everything, so the file would add nothing.
+- **Rate limiting (11).** Volume is a handful of PRs a week, and first-time contributor approval already stops floods from new accounts.
+- **Link checking (12).** Forums and vendor sites often rate limit or block CI runners, so lychee would fail PRs for reasons the contributor cannot fix. Sources are checked by eye in review.
+- **Outlier detection (13) and contributor reputation (14).** Both need a history: a median over three reports or a reputation from zero merged reports means nothing. Worth revisiting past a few hundred reports.
+- **Auto-labelling by product and outcome (15).** Issue forms already label `report` and `gotcha` and CI adds `needs-human`; with six products a path-based labeler would not make the queue easier to sort.
+- **AI triage (16).** Needs an API key stored as a secret, a monthly budget, and guardrails against prompt injection in report text, none of which fit a student project. The [skills](skills/) cover the same procedures with a human driving the agent.
+
 ## Skills
 
 Contribution and moderation can be delegated to an AI agent. The [`skills/`](skills/) folder holds agent skills in the Claude skill format (`SKILL.md` plus supporting files), maintained with the site:
