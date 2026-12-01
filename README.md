@@ -78,6 +78,20 @@ When reports pour in, maintainers cannot read every line of YAML. These are the 
 | 15 | Auto-labelling | sortable queue by product, outcome and risk | easy, labeler action | planned |
 | 16 | AI triage | summaries, dedup clustering of gotchas, quality score | hard, needs an API key and a budget | planned |
 
+### Automated checks on every pull request
+
+**1. Schema validation.** Every YAML file is parsed and checked against the zod schemas of the content collections: required fields, enums, quoted versions, summary length, valid URLs. *Value:* most review comments on a structured format are about structure, so this removes them entirely and gives the contributor an exact error message in seconds. *How:* `pnpm validate` (`scripts/validate.ts`) and `astro build` in a GitHub Actions job required by branch protection.
+
+**2. Cross-file consistency.** The product exists in `src/content/products/`, the file path matches its content (`<product>/<from>-to-<to>/<date>-<author>.yaml`), `author` matches the PR author, and new gotcha ids are listed. *Value:* the site generator can trust the tree, and impersonation (`author` set to someone else) is caught. *How:* the same validator, plus `github.event.pull_request.user.login` compared to `author`.
+
+**3. Version existence.** `from` and `to` must be real releases and `to` must be newer than `from`. *Value:* catches typos (`9.9` for `9.0`) and nonsense upgrades that would create fake paths. *How:* query `https://endoflife.date/api/<eol>.json` for products with an `eol` id; warning instead of failure when the product has no id; semver-ish comparison for the downgrade check.
+
+**4. Secret and PII scanning.** Scan the diff for tokens, private keys, passwords, public IPs, internal hostnames and emails. *Value:* a leaked credential in a public repo is the one mistake we cannot undo, since the PR diff stays visible. *How:* `gitleaks` on the PR commit range with a custom config adding IP and FQDN rules; fail the job and comment with the line, never the secret itself.
+
+**5. Dangerous command detection.** Lint every `fix` snippet and look for destructive or risky patterns: `rm -rf /`, `dd of=/dev/sd*`, `mkfs`, `curl ... | sh`, `chmod -R 777`, `iptables -F`, disabling SELinux or firewalls. *Value:* readers paste these snippets as root on production machines; a bad one is a real outage. *How:* extract snippets with `yq`, run `shellcheck`, grep a blocklist; matches add the `needs-human` label and a comment instead of failing, since some are legitimate in context.
+
+**6. Duplicate detection.** Same author, same upgrade path, same date is an exact duplicate. Near duplicates are same path with a very similar summary. *Value:* one person submitting twice (form and PR) would skew the forecast. *How:* exact match in the validator; near duplicates with a string similarity score (trigram or Levenshtein) against reports of the same path, posted as a comment.
+
 ## Credits
 
 - Maxime M.
