@@ -96,6 +96,33 @@ git push -u origin report/proxmox-ve-8.4-to-9.0
 
 `pnpm build` validates every content file against the schema, so a passing build locally means the schema check will pass in CI. Title the pull request `report: <product> <from> -> <to>`.
 
+## 3. Discuss gotchas with slash commands
+
+A gotcha is a problem that hits many people on the same upgrade path. Each one lives in `src/content/gotchas/<product>/<id>.yaml`:
+
+```yaml
+product: proxmox-ve
+id: docker-repo-conflict
+title: "apt fails because of the Docker repository"
+affects: { from: "8.4", to: "9.0" }
+status: open
+fixed_in: null
+me_too: 3
+issue: 12
+```
+
+Each gotcha has a discussion issue labelled `gotcha` and titled `[gotcha] <product>/<id>`. Open one with the [Gotcha form](https://github.com/AirKyzzZ/upgrade-weather/issues/new?template=gotcha.yml) if it does not exist yet. In its comments, a bot understands these commands:
+
+| Command | Who | Effect on the gotcha file |
+|---|---|---|
+| `/me-too` | anyone | increments `me_too` (once per GitHub user) |
+| `/fixed-in <version>` | anyone | sets `status: fixed` and `fixed_in: "<version>"` |
+| `/stale` | maintainers | sets `status: stale`, the gotcha is hidden from forecasts |
+
+The command must be alone on the first line of the comment. The bot commits the change, reacts with a thumbs up when it is applied and a thumbs down plus a reply when it is refused (unknown gotcha, invalid version, missing permission). The site rebuilds after each commit, so the counters on the upgrade path page stay current.
+
+`/me-too` is the cheapest contribution there is: if you hit a known gotcha and have nothing new to add, vote instead of writing a full report.
+
 ## What happens after you submit
 
 ```mermaid
