@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upgrade Weather mockup</title>
+<style>
+:root {
+  --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+  --sunny: #f2a516;
+  --cloudy: #8a96ad;
+  --stormy: #7c5cff;
+  --smooth: #2fa66a;
+  --minor: #e0a526;
+  --broken: #e5484d;
+  --rolled: #8e7dbe;
+  --radius: 14px;
+}
+.theme-light {
+  --bg: #fbfaf8;
+  --surface: #ffffff;
+  --subtle: #f4f2ee;
+  --border: #e8e5df;
+  --text: #191817;
+  --muted: #76726b;
+  --accent: #1f6feb;
+  --code-bg: #f6f4f0;
+}
+.theme-dark {
+  --bg: #0d0f13;
+  --surface: #14171d;
+  --subtle: #1a1e25;
+  --border: #252a33;
+  --text: #ecedf0;
+  --muted: #8a909c;
+  --accent: #6ea8ff;
+  --code-bg: #0a0c10;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font);
+  background: #dcdad5;
+  color: #191817;
+  padding: 64px 0 96px;
+  -webkit-font-smoothing: antialiased;
+}
+main { width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 72px; }
+.intro { display: flex; justify-content: space-between; align-items: end; }
+.intro h1 { font-size: 28px; letter-spacing: -0.02em; }
+.intro p { color: #5f5b55; font-size: 15px; margin-top: 6px; }
+.label { font-size: 13px; font-weight: 600; color: #5f5b55; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 14px; display: flex; gap: 10px; align-items: center; }
+.label span { font-weight: 500; text-transform: none; letter-spacing: 0; color: #8a857d; }
+.window {
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: 0 30px 80px -30px rgba(20, 18, 15, 0.45), 0 0 0 1px rgba(20, 18, 15, 0.08);
+}
+.chrome { height: 44px; display: flex; align-items: center; gap: 16px; padding: 0 16px; background: var(--subtle); border-bottom: 1px solid var(--border); }
+.dots { display: flex; gap: 7px; }
+.dots i { width: 12px; height: 12px; border-radius: 50%; background: var(--border); }
+.url { flex: 1; max-width: 520px; margin: 0 auto; height: 26px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); font: 12px var(--mono); color: var(--muted); display: flex; align-items: center; justify-content: center; }
+.nav { display: flex; align-items: center; gap: 28px; padding: 18px 40px; border-bottom: 1px solid var(--border); }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -0.01em; font-size: 16px; }
+.brand svg { width: 26px; height: 26px; }
+.nav-links { display: flex; gap: 22px; font-size: 14px; color: var(--muted); }
+.nav-links b { color: var(--text); font-weight: 500; }
+.nav-right { margin-left: auto; display: flex; gap: 12px; align-items: center; }
+.btn { height: 36px; padding: 0 14px; border-radius: 9px; font-size: 13.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+.btn-primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+.icon { width: 28px; height: 28px; flex: none; }
+.pill { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--subtle); color: var(--muted); border: 1px solid var(--border); white-space: nowrap; }
+.pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.o-smooth { color: var(--smooth); }
+.o-minor { color: var(--minor); }
+.o-broken { color: var(--broken); }
+.o-rolled { color: var(--rolled); }
+.bar { display: flex; height: 8px; border-radius: 99px; overflow: hidden; gap: 2px; }
+.bar i { display: block; }
+.bar .s { background: var(--smooth); }
+.bar .m { background: var(--minor); }
+.bar .b { background: var(--broken); }
+.bar .r { background: var(--rolled); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.muted { color: var(--muted); }
+.mono { font-family: var(--mono); }
+.arrow { color: var(--muted); font-weight: 400; margin: 0 4px; }
+.footer { padding: 22px 40px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="sunny" viewBox="0 0 32 32">
+      <circle cx="16" cy="16" r="6.5" fill="#f2a516"/>
+      <g stroke="#f2a516" stroke-width="2.2" stroke-linecap="round">
+        <path d="M16 3.5v3M16 25.5v3M3.5 16h3M25.5 16h3M7.2 7.2l2.1 2.1M22.7 22.7l2.1 2.1M7.2 24.8l2.1-2.1M22.7 9.3l2.1-2.1"/>
+      </g>
+    </symbol>
+    <symbol id="cloudy" viewBox="0 0 32 32">
+      <circle cx="12" cy="11" r="5" fill="#f2a516"/>
+      <path d="M10 25h13.5a5.5 5.5 0 0 0 .6-10.97A7 7 0 0 0 10.6 15.1 5 5 0 0 0 10 25z" fill="#a9b3c6"/>
+    </symbol>
+    <symbol id="stormy" viewBox="0 0 32 32">
+      <path d="M9 20h14.5a5.5 5.5 0 0 0 .6-10.97A7 7 0 0 0 10.6 10.1 5 5 0 0 0 9 20z" fill="#6b6f80"/>
+      <path d="M17 18l-4 6.5h3.5L14.5 30l6-8h-3.6l2.1-4z" fill="#f2c94c"/>
+    </symbol>
+  </defs>
+</svg>
+
+<main>
+  <header class="intro">
+    <div>
+      <h1>Upgrade Weather, mockup v1</h1>
+      <p>Home, upgrade path forecast and field report. Static pages generated from YAML reports in Git.</p>
+    </div>
+    <p>Desktop, 1240px</p>
+  </header>
+</main>
+</body>
+</html>
