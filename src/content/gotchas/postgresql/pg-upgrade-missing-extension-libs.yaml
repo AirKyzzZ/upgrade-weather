@@ -1,0 +1,7 @@
+product: postgresql
+id: pg-upgrade-missing-extension-libs
+title: "pg_upgrade --check fails on missing extension libraries"
+affects: { from: "16", to: "17" }
+status: open
+fixed_in: null
+me_too: 0

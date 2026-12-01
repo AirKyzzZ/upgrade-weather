@@ -1,0 +1,18 @@
+product: postgresql
+from: "16"
+to: "17"
+date: 2025-06-18
+author: upgrade-weather-seed
+environment:
+  kind: staging
+  platform: "Debian 12 VM, PGDG apt packages, postgresql-common"
+  scale: "8 GB app database"
+outcome: smooth
+time_spent_minutes: 40
+summary: "pg_upgradecluster 16 main with the default dump method; small database, done in under an hour with no surprises."
+details: |
+  Installed `postgresql-17`, then ran `pg_upgradecluster 16 main`, which defaults to the dump and restore method.
+  The new 17 cluster took over the original port, and the old 16 cluster was dropped after a day of checks.
+sources:
+  - https://manpages.debian.org/bookworm/postgresql-common/pg_upgradecluster.1.en.html
+  - https://www.postgresql.org/docs/release/17.0/

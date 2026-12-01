@@ -1,0 +1,7 @@
+product: postgresql
+id: pg-stats-not-transferred
+title: "planner statistics not carried over by pg_upgrade"
+affects: { from: "16", to: "17" }
+status: open
+fixed_in: null
+me_too: 0

@@ -1,0 +1,23 @@
+product: postgresql
+from: "16"
+to: "17"
+date: 2025-01-22
+author: upgrade-weather-seed
+environment:
+  kind: production
+  platform: "Ubuntu 22.04, PGDG apt packages, primary plus streaming replica"
+  scale: "200 GB, PostGIS"
+outcome: minor
+time_spent_minutes: 150
+summary: "pg_upgrade --check stopped on loadable libraries missing from the new install; installing the PostGIS build for 17 fixed it."
+gotchas:
+  - id: pg-upgrade-missing-extension-libs
+    title: "pg_upgrade --check fails on missing extension libraries"
+    fix: |
+      apt install postgresql-17-postgis-3
+details: |
+  The check wrote the missing libraries to `loadable_libraries.txt`; the PostGIS package had only been installed for 16.
+  The pg_upgrade docs say extension shared object files matching the new server must be installed in the new cluster beforehand, without running `CREATE EXTENSION` there.
+  After installing the 17 build the check passed, and the replica was rebuilt following the standby section of the same page.
+sources:
+  - https://www.postgresql.org/docs/17/pgupgrade.html
