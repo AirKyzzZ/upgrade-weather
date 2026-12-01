@@ -37,7 +37,8 @@ export function compareVersions(a: string, b: string): number {
 
 function startsWith(version: string, prefix: string): boolean {
   const head = segments(prefix);
-  return segments(version).slice(0, head.length).every((part, i) => part === head[i]);
+  const parts = segments(version);
+  return parts.length >= head.length && head.every((part, i) => part === parts[i]);
 }
 
 export function findRelease(releases: Release[], version: string): Release | undefined {
