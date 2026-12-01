@@ -1,4 +1,13 @@
-import type { Outcome } from './schemas';
+import type { CATEGORIES, Outcome } from './schemas';
+
+export const CATEGORY_LABELS: Record<(typeof CATEGORIES)[number], string> = {
+  virtualization: 'Virtualization',
+  database: 'Databases',
+  orchestration: 'Orchestration',
+  'self-hosted': 'Self-hosted',
+  os: 'Operating systems',
+  other: 'Other',
+};
 
 export const OUTCOME_LABELS: Record<Outcome, string> = {
   smooth: 'Smooth',

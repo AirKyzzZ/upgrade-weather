@@ -1,15 +1,302 @@
 ---
+import PathCard from '../components/path-card.astro';
+import WeatherIcon from '../components/weather-icon.astro';
+import BaseLayout from '../layouts/base-layout.astro';
+import { loadSite } from '../lib/content';
+import { WEATHER_LABELS } from '../lib/forecast';
+import { CATEGORY_LABELS, formatDate, href } from '../lib/format';
+import { CATEGORIES } from '../lib/schemas';
+
+const { paths, reports, products } = await loadSite();
+const trending = [...paths]
+  .sort((a, b) => b.forecast.total - a.forecast.total || b.lastReported.getTime() - a.lastReported.getTime())
+  .slice(0, 4);
+const categories = CATEGORIES.filter((category) => products.some((product) => product.data.category === category));
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Upgrade Weather</title>
-  </head>
-  <body>
-    <h1>Upgrade Weather</h1>
-    <p>Field reports on infrastructure upgrades.</p>
-  </body>
-</html>
+<BaseLayout>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">Community field reports</p>
+        <h1>Check the forecast<br />before you upgrade.</h1>
+        <p class="lede">
+          Real people report how their Proxmox, PostgreSQL or Kubernetes upgrades actually went. We turn those reports
+          into a forecast for every upgrade path, with the gotchas that bit them.
+        </p>
+        <form class="search" role="search" onsubmit="return false">
+          <label class="visually-hidden" for="path-search">Search upgrade paths</label>
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"></circle>
+            <path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+          </svg>
+          <input id="path-search" type="search" placeholder="Try “proxmox 9” or “postgresql 17”" autocomplete="off" />
+        </form>
+        <div class="chips" role="group" aria-label="Filter by category">
+          <button type="button" class="chip" data-category="" aria-pressed="true">All</button>
+          {
+            categories.map((category) => (
+              <button type="button" class="chip" data-category={category} aria-pressed="false">
+                {CATEGORY_LABELS[category]}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <aside class="card board" aria-labelledby="trending-title">
+        <div class="board-head">
+          <h2 id="trending-title">Most reported</h2>
+          <span class="muted">{reports.length} reports · {paths.length} paths</span>
+        </div>
+        <ol>
+          {
+            trending.map((path) => (
+              <li>
+                <a href={href(`/products/${path.product.id}/${path.slug}`)}>
+                  <WeatherIcon weather={path.forecast.weather} size={36} decorative />
+                  <span class="board-name">
+                    <strong>{path.product.data.name}</strong>
+                    <span class="mono">
+                      {path.from} → {path.to}
+                    </span>
+                  </span>
+                  <span class="board-stat">
+                    <strong>{path.forecast.total}</strong>
+                    <span>{WEATHER_LABELS[path.forecast.weather]}</span>
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+        {trending.length === 0 && <p class="muted">No reports yet. Be the first.</p>}
+        {
+          trending[0] && (
+            <p class="board-foot muted">Last report {formatDate(trending[0].lastReported)}</p>
+          )
+        }
+      </aside>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="paths-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="paths-title">Upgrade paths</h2>
+        <p class="muted" id="path-count" aria-live="polite">{paths.length} paths</p>
+      </div>
+      <ul class="grid" id="path-grid">
+        {paths.map((path) => <PathCard path={path} />)}
+      </ul>
+      <div class="empty card" id="path-empty" hidden>
+        <WeatherIcon weather="unknown" size={56} decorative />
+        <div>
+          <p><strong>No forecast for that yet.</strong></p>
+          <p class="muted">
+            Upgraded it recently? <a href={href('/contribute')}>Share how it went</a> and start the forecast.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const input = document.querySelector<HTMLInputElement>('#path-search');
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('.chip')];
+  const items = [...document.querySelectorAll<HTMLElement>('#path-grid > li')];
+  const count = document.querySelector<HTMLElement>('#path-count');
+  const empty = document.querySelector<HTMLElement>('#path-empty');
+  let category = '';
+
+  function apply() {
+    const terms = (input?.value ?? '').toLowerCase().split(/\s+/).filter(Boolean);
+    let visible = 0;
+    for (const item of items) {
+      const haystack = item.dataset.search ?? '';
+      const match =
+        (!category || item.dataset.category === category) && terms.every((term) => haystack.includes(term));
+      item.hidden = !match;
+      if (match) visible += 1;
+    }
+    if (count) count.textContent = `${visible} ${visible === 1 ? 'path' : 'paths'}`;
+    if (empty) empty.hidden = visible > 0;
+  }
+
+  input?.addEventListener('input', apply);
+  for (const chip of chips) {
+    chip.addEventListener('click', () => {
+      category = chip.dataset.category ?? '';
+      for (const other of chips) other.setAttribute('aria-pressed', String(other === chip));
+      apply();
+    });
+  }
+</script>
+
+<style>
+  .hero {
+    padding: 4rem 0 3rem;
+    background:
+      radial-gradient(60rem 26rem at 85% -10%, var(--glow), transparent 70%),
+      linear-gradient(180deg, var(--sky-top), var(--bg) 85%);
+    border-bottom: 1px solid var(--line);
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 3rem;
+    align-items: center;
+  }
+  h1 {
+    font-size: clamp(2.3rem, 5vw, 3.6rem);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+  }
+  .lede {
+    max-width: 34rem;
+    margin: 1.25rem 0 1.75rem;
+    font-size: 1.1rem;
+    color: var(--muted);
+  }
+  .search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    max-width: 32rem;
+    color: var(--muted);
+  }
+  .search svg {
+    position: absolute;
+    left: 1rem;
+    pointer-events: none;
+  }
+  .search input {
+    width: 100%;
+    padding: 0.95rem 1rem 0.95rem 2.9rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: 1.02rem;
+    box-shadow: var(--shadow);
+  }
+  .search input:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.9rem;
+  }
+  .chip {
+    padding: 0.35rem 0.8rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--surface) 70%, transparent);
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+  .chip[aria-pressed='true'] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--bg);
+  }
+  .board {
+    padding: 1.25rem;
+  }
+  .board-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    font-size: 0.85rem;
+  }
+  .board-head h2 {
+    font-size: 1rem;
+  }
+  .board ol {
+    list-style: none;
+    margin: 0.75rem 0 0;
+    padding: 0;
+  }
+  .board li + li {
+    border-top: 1px solid var(--line);
+  }
+  .board a {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.75rem 0.25rem;
+    color: inherit;
+    text-decoration: none;
+  }
+  .board a:hover .board-name strong {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+  .board-name {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .board-name .mono {
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  .board-stat {
+    margin-left: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    font-size: 0.78rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .board-stat strong {
+    font-size: 1.15rem;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .board-foot {
+    margin: 0.5rem 0 0;
+    font-size: 0.8rem;
+  }
+  .grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
+    gap: 1rem;
+  }
+  .grid > [hidden] {
+    display: none;
+  }
+  .empty {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1.5rem;
+  }
+  .empty[hidden] {
+    display: none;
+  }
+  .empty p {
+    margin: 0;
+  }
+  @media (max-width: 52rem) {
+    .hero {
+      padding-top: 2.5rem;
+    }
+    .hero-grid {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+  }
+</style>
