@@ -1,0 +1,87 @@
+name: Gotcha commands
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions: {}
+
+concurrency:
+  group: gotcha-commands
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    if: >-
+      !github.event.issue.pull_request
+      && contains(github.event.issue.labels.*.name, 'gotcha')
+      && startsWith(github.event.comment.body, '/')
+      && github.event.comment.user.type != 'Bot'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ISSUE_NUMBER: ${{ github.event.issue.number }}
+      COMMENT_ID: ${{ github.event.comment.id }}
+    defaults:
+      run:
+        shell: bash # only an explicit bash shell gets -o pipefail, the tee pipelines need it
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Look up the commenter's permission
+        id: permission
+        run: echo "level=$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$COMMENTER/permission" --jq .permission 2>/dev/null || echo none)" >> "$GITHUB_OUTPUT"
+        env:
+          COMMENTER: ${{ github.event.comment.user.login }}
+
+      - id: command
+        name: Apply the command
+        run: pnpm exec tsx scripts/ci/gotcha-command.ts 2>&1 | tee bot.log
+        env:
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+          COMMENTER: ${{ github.event.comment.user.login }}
+          COMMENTER_PERMISSION: ${{ steps.permission.outputs.level }}
+
+      - name: Validate content
+        run: pnpm validate 2>&1 | tee bot.log
+
+      - name: Commit to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$FILE"
+          git commit -m "$MESSAGE"
+          git pull --rebase origin main
+          git push origin HEAD:main
+        env:
+          FILE: ${{ steps.command.outputs.file }}
+          MESSAGE: ${{ steps.command.outputs.message }}
+
+      - name: Redeploy the site
+        run: gh workflow run deploy.yml --ref main
+
+      - name: React to the comment
+        run: gh api "repos/$GITHUB_REPOSITORY/issues/comments/$COMMENT_ID/reactions" -f content=+1 --silent
+
+      - name: Reply with the error
+        if: failure()
+        run: |
+          {
+            echo "The gotcha bot could not apply this command:"
+            echo
+            echo '```'
+            tail -n 20 bot.log 2>/dev/null || echo "See $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo '```'
+          } > comment.md
+          gh issue comment "$ISSUE_NUMBER" --body-file comment.md
