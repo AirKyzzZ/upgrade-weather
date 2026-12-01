@@ -1,0 +1,18 @@
+product: proxmox-ve
+from: "8.4"
+to: "9.0"
+date: 2025-08-12
+author: upgrade-weather-seed
+environment:
+  kind: homelab
+  platform: "single node, bare metal, GRUB legacy boot, ZFS pool for guests"
+  scale: "6 VMs, 9 LXC"
+outcome: smooth
+time_spent_minutes: 75
+summary: "pve8to9 --full came back clean on 8.4.1; switched to deb822 trixie sources and the dist-upgrade went through first try."
+details: |
+  Updated to the latest 8.4 packages first, then ran `pve8to9 --full` until it reported no warnings.
+  Replaced the bookworm `.list` entries with `proxmox.sources` and a Debian sources file using `Suites: trixie`, ran `apt update`, `apt policy`, then `apt dist-upgrade` and rebooted.
+  After the upgrade, `apt modernize-sources` converted the remaining files and kept the originals as `.list.bak`.
+sources:
+  - https://pve.proxmox.com/wiki/Upgrade_from_8_to_9

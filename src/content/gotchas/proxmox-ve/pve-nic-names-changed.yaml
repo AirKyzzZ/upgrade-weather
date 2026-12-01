@@ -1,0 +1,7 @@
+product: proxmox-ve
+id: pve-nic-names-changed
+title: "network interface names change after reboot"
+affects: { from: "8.4", to: "9.0" }
+status: open
+fixed_in: null
+me_too: 0

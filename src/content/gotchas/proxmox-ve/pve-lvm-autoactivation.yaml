@@ -1,0 +1,7 @@
+product: proxmox-ve
+id: pve-lvm-autoactivation
+title: "pve8to9 flags autoactivation on shared LVM guest volumes"
+affects: { from: "8.4", to: "9.0" }
+status: open
+fixed_in: null
+me_too: 0

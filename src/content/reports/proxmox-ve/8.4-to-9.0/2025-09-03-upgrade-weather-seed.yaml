@@ -1,0 +1,25 @@
+product: proxmox-ve
+from: "8.4"
+to: "9.0"
+date: 2025-09-03
+author: upgrade-weather-seed
+environment:
+  kind: homelab
+  platform: "single node, bare metal, onboard NIC plus 10G add-in card"
+  scale: "4 VMs, 12 LXC"
+outcome: broken
+time_spent_minutes: 240
+summary: "After the reboot a NIC came up under a new name, vmbr0 lost its uplink and the host was unreachable until fixed from the console."
+gotchas:
+  - id: pve-nic-names-changed
+    title: "network interface names change after reboot"
+    fix: |
+      pve-network-interface-pinning generate
+      reboot
+details: |
+  The upgrade guide warns that network interface names can change with the newer kernel and systemd, and recommends having console access ready.
+  `bridge-ports` in `/etc/network/interfaces` still pointed at the old name, so the bridge had no uplink after the reboot.
+  Fixed the bridge from a local console, then used `pve-network-interface-pinning generate` so the names stay stable across future kernels.
+sources:
+  - https://pve.proxmox.com/wiki/Upgrade_from_8_to_9
+  - https://pve.proxmox.com/pve-docs/pve-admin-guide.html
