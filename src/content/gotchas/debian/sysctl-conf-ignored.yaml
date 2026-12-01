@@ -1,0 +1,7 @@
+product: debian
+id: sysctl-conf-ignored
+title: "/etc/sysctl.conf is no longer read"
+affects: { from: "12", to: "13" }
+status: open
+fixed_in: null
+me_too: 0

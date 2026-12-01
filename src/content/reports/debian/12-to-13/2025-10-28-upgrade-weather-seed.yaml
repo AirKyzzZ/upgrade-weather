@@ -1,0 +1,24 @@
+product: debian
+from: "12"
+to: "13"
+date: 2025-10-28
+author: upgrade-weather-seed
+environment:
+  kind: staging
+  platform: "3 Debian 12 VMs on Proxmox VE, Ansible-managed"
+  scale: "3 VMs"
+outcome: minor
+time_spent_minutes: 120
+summary: "Caught the ignored /etc/sysctl.conf in staging and moved our tuning into /etc/sysctl.d before rebooting the VMs."
+gotchas:
+  - id: sysctl-conf-ignored
+    title: "/etc/sysctl.conf is no longer read"
+    fix: |
+      sysctl --system
+details: |
+  Read the issues chapter of the trixie release notes before starting and found the `/etc/sysctl.conf` change.
+  Our Ansible role wrote kernel tuning to `/etc/sysctl.conf`, so we changed it to template `/etc/sysctl.d/90-tuning.conf` and verified with `sysctl --system` after the reboot.
+  Interface names stayed the same on these VMs, though the notes warn they may change.
+sources:
+  - https://www.debian.org/releases/trixie/release-notes/issues.en.html
+  - https://www.debian.org/releases/trixie/release-notes/upgrading.en.html
