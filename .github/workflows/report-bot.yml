@@ -23,6 +23,9 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       ISSUE_NUMBER: ${{ github.event.issue.number }}
       BRANCH: report/issue-${{ github.event.issue.number }}
+    defaults:
+      run:
+        shell: bash # only an explicit bash shell gets -o pipefail, the tee pipelines need it
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
