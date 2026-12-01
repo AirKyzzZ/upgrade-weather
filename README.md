@@ -135,6 +135,42 @@ When reports pour in, maintainers cannot read every line of YAML. These are the 
 - **Auto-labelling by product and outcome (15).** Issue forms already label `report` and `gotcha` and CI adds `needs-human`; with six products a path-based labeler would not make the queue easier to sort.
 - **AI triage (16).** Needs an API key stored as a secret, a monthly budget, and guardrails against prompt injection in report text, none of which fit a student project. The [skills](skills/) cover the same procedures with a human driving the agent.
 
+## Pipeline
+
+Every check runs in GitHub Actions, with third-party actions pinned to commit SHAs and the narrowest `permissions` per job.
+
+| Workflow | Trigger | What it does |
+|---|---|---|
+| [`deploy.yml`](.github/workflows/deploy.yml) | push to `main`, manual | `pnpm validate`, `pnpm build`, publish `dist/` to GitHub Pages |
+| [`validate.yml`](.github/workflows/validate.yml) | pull request | `pnpm validate`, `pnpm check`, `pnpm build`, versions checked against endoflife.date |
+| [`security.yml`](.github/workflows/security.yml) | pull request | gitleaks on the PR commits, shellcheck and blocklist on `fix` snippets |
+| [`label.yml`](.github/workflows/label.yml) | after `Security` | adds `needs-human` from the flags artifact, never checks out PR code |
+| [`report-bot.yml`](.github/workflows/report-bot.yml) | `report` issue opened or edited | turns the form into a report file, validates it, opens the PR and comments on the issue |
+| [`gotcha-commands.yml`](.github/workflows/gotcha-commands.yml) | comment on a `gotcha` issue | applies `/me-too`, `/fixed-in`, `/stale`, commits to `main`, redeploys |
+| [`eol.yml`](.github/workflows/eol.yml) | weekly, manual | lists upgrade paths whose target is end of life in one `eol` issue |
+
+PRs and pushes made with `GITHUB_TOKEN` do not trigger other workflows, so the report bot runs the PR checks itself before opening its PR, and the gotcha bot dispatches `Deploy` after its commit.
+
+```mermaid
+flowchart LR
+  IF[Report issue form] --> RB[report-bot.yml<br/>parse, validate]
+  RB -->|errors| IC[Comment on the issue]
+  RB -->|ok| PR[Pull request]
+  DP[Direct PR] --> PR
+  PR --> V[validate.yml<br/>schema, check, build, versions]
+  PR --> S[security.yml<br/>gitleaks, shellcheck, blocklist]
+  S -->|flags artifact| L[label.yml<br/>needs-human]
+  V --> M[Review and merge]
+  S --> M
+  GC[Slash command on a gotcha issue] --> GB[gotcha-commands.yml]
+  GB -->|commit| MAIN[main]
+  M --> MAIN
+  MAIN --> D[deploy.yml]
+  GB -->|dispatch| D
+  D --> P[GitHub Pages]
+  C[Weekly cron] --> E[eol.yml] --> EI[EOL tracking issue]
+```
+
 ## Skills
 
 Contribution and moderation can be delegated to an AI agent. The [`skills/`](skills/) folder holds agent skills in the Claude skill format (`SKILL.md` plus supporting files), maintained with the site:
