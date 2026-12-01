@@ -116,6 +116,16 @@ When reports pour in, maintainers cannot read every line of YAML. These are the 
 
 **16. AI triage.** An LLM summarises long `details`, clusters gotchas that describe the same problem under different ids, and scores report quality (specific, reproducible, sourced). *Value:* the largest time saver at scale, especially for gotcha dedup across hundreds of reports. *How:* a workflow calling a model API with the diff and the existing gotchas of the path, output as a PR comment, never a merge decision. Lowest priority because it needs an API key, a budget and guardrails against prompt injection in report text. The [skills](skills/) describe the same procedures for a human-supervised agent today.
 
+## Skills
+
+Contribution and moderation can be delegated to an AI agent. The [`skills/`](skills/) folder holds agent skills in the Claude skill format (`SKILL.md` plus supporting files), maintained with the site:
+
+| Skill | What the agent does |
+|---|---|
+| [`contribute-upgrade-report`](skills/contribute-upgrade-report/SKILL.md) | interviews the user, writes the report YAML from the template, scrubs secrets, validates it and opens the PR or prefills the issue form |
+| [`moderate-upgrade-report`](skills/moderate-upgrade-report/SKILL.md) | reviews a report PR through the moderation options above and answers with the matching reply template |
+| [`triage-gotchas`](skills/triage-gotchas/SKILL.md) | merges duplicate gotcha ids, promotes recurring gotchas with their discussion issue, applies `/me-too`, `/fixed-in` and `/stale` |
+
 ## Credits
 
 - Maxime M.
