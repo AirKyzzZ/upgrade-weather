@@ -88,6 +88,39 @@ main { width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap
 .mono { font-family: var(--mono); }
 .arrow { color: var(--muted); font-weight: 400; margin: 0 4px; }
 .footer { padding: 22px 40px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+
+.hero { padding: 72px 40px 56px; text-align: center; background: radial-gradient(600px 240px at 50% 0%, rgba(110, 168, 255, 0.12), transparent 70%); }
+.hero h2 { font-size: 52px; line-height: 1.05; letter-spacing: -0.035em; font-weight: 700; }
+.hero h2 em { font-style: normal; color: var(--sunny); }
+.hero p { margin: 18px auto 0; max-width: 560px; color: var(--muted); font-size: 17px; line-height: 1.5; }
+.search { margin: 32px auto 0; width: 620px; height: 54px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); display: flex; align-items: center; gap: 12px; padding: 0 16px; font-size: 15px; color: var(--muted); box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.5); }
+.search svg { width: 18px; height: 18px; }
+.kbd { margin-left: auto; font: 12px var(--mono); padding: 2px 7px; border-radius: 6px; border: 1px solid var(--border); background: var(--subtle); }
+.stats { margin-top: 22px; display: flex; justify-content: center; gap: 28px; font-size: 13.5px; color: var(--muted); }
+.stats b { color: var(--text); font-weight: 600; }
+.section { padding: 8px 40px 40px; }
+.section-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 16px; }
+.section-head h3 { font-size: 18px; letter-spacing: -0.01em; }
+.section-head a { font-size: 13.5px; color: var(--accent); text-decoration: none; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.path-card { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.path-top { display: flex; gap: 12px; align-items: center; }
+.path-top .icon { width: 38px; height: 38px; }
+.path-name { font-size: 15px; font-weight: 600; }
+.path-ver { font: 13px var(--mono); color: var(--muted); margin-top: 2px; }
+.forecast { margin-left: auto; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+.f-sunny { color: var(--sunny); }
+.f-cloudy { color: var(--cloudy); }
+.f-stormy { color: var(--stormy); }
+.path-meta { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); }
+.split { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; }
+.row { display: flex; align-items: center; gap: 12px; padding: 13px 18px; border-top: 1px solid var(--border); font-size: 13.5px; }
+.row:first-child { border-top: 0; }
+.row .grow { flex: 1; min-width: 0; }
+.row .title { font-weight: 500; }
+.row .sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.metoo { font-size: 12.5px; font-weight: 600; color: var(--text); background: var(--subtle); border: 1px solid var(--border); border-radius: 8px; padding: 3px 8px; white-space: nowrap; }
+.avatar { width: 28px; height: 28px; border-radius: 50%; flex: none; display: grid; place-items: center; font-size: 11px; font-weight: 700; color: #fff; }
 </style>
 </head>
 <body>
@@ -118,6 +151,86 @@ main { width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap
     </div>
     <p>Desktop, 1240px</p>
   </header>
+
+  <section>
+    <div class="label">01 Home <span>dark theme</span></div>
+    <div class="window theme-dark">
+      <div class="chrome"><div class="dots"><i></i><i></i><i></i></div><div class="url">airkyzzz.github.io/upgrade-weather/</div></div>
+      <nav class="nav">
+        <div class="brand"><svg><use href="#cloudy"/></svg>Upgrade Weather</div>
+        <div class="nav-links"><b>Upgrade paths</b><span>Products</span><span>Gotchas</span><span>Contribute</span></div>
+        <div class="nav-right"><span class="btn">GitHub</span><span class="btn btn-primary">Submit a report</span></div>
+      </nav>
+      <div class="hero">
+        <h2>What actually broke,<br><em>before</em> you hit enter.</h2>
+        <p>Field reports on infrastructure upgrades from people who already ran them, rolled up into a forecast for every upgrade path.</p>
+        <div class="search">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="6"/><path d="M14 14l4 4" stroke-linecap="round"/></svg>
+          <span>Search a product or version, e.g. <span class="mono">proxmox 9</span></span>
+          <span class="kbd">/</span>
+        </div>
+        <div class="stats"><span><b>412</b> reports</span><span><b>38</b> products</span><span><b>96</b> upgrade paths</span><span><b>57</b> known gotchas</span></div>
+      </div>
+
+      <div class="section">
+        <div class="section-head"><h3>Trending upgrade paths</h3><a>All paths &rarr;</a></div>
+        <div class="grid">
+          <div class="card path-card">
+            <div class="path-top"><svg class="icon"><use href="#cloudy"/></svg><div><div class="path-name">Proxmox VE</div><div class="path-ver">8.4 &rarr; 9.0</div></div><span class="forecast f-cloudy">Cloudy</span></div>
+            <div class="bar"><i class="s" style="flex:6"></i><i class="m" style="flex:6"></i><i class="b" style="flex:1"></i><i class="r" style="flex:1"></i></div>
+            <div class="path-meta"><span>14 reports</span><span>median 1h 30m</span><span>3 gotchas</span></div>
+          </div>
+          <div class="card path-card">
+            <div class="path-top"><svg class="icon"><use href="#sunny"/></svg><div><div class="path-name">PostgreSQL</div><div class="path-ver">16 &rarr; 17</div></div><span class="forecast f-sunny">Sunny</span></div>
+            <div class="bar"><i class="s" style="flex:19"></i><i class="m" style="flex:3"></i></div>
+            <div class="path-meta"><span>22 reports</span><span>median 40m</span><span>1 gotcha</span></div>
+          </div>
+          <div class="card path-card">
+            <div class="path-top"><svg class="icon"><use href="#stormy"/></svg><div><div class="path-name">Immich</div><div class="path-ver">1.135 &rarr; 2.0</div></div><span class="forecast f-stormy">Stormy</span></div>
+            <div class="bar"><i class="s" style="flex:2"></i><i class="m" style="flex:3"></i><i class="b" style="flex:4"></i><i class="r" style="flex:2"></i></div>
+            <div class="path-meta"><span>11 reports</span><span>median 3h</span><span>5 gotchas</span></div>
+          </div>
+          <div class="card path-card">
+            <div class="path-top"><svg class="icon"><use href="#sunny"/></svg><div><div class="path-name">Kubernetes</div><div class="path-ver">1.33 &rarr; 1.34</div></div><span class="forecast f-sunny">Sunny</span></div>
+            <div class="bar"><i class="s" style="flex:8"></i><i class="m" style="flex:1"></i></div>
+            <div class="path-meta"><span>9 reports</span><span>median 1h</span><span>1 gotcha</span></div>
+          </div>
+          <div class="card path-card">
+            <div class="path-top"><svg class="icon"><use href="#cloudy"/></svg><div><div class="path-name">Debian</div><div class="path-ver">12 &rarr; 13</div></div><span class="forecast f-cloudy">Cloudy</span></div>
+            <div class="bar"><i class="s" style="flex:17"></i><i class="m" style="flex:11"></i><i class="b" style="flex:2"></i><i class="r" style="flex:1"></i></div>
+            <div class="path-meta"><span>31 reports</span><span>median 50m</span><span>4 gotchas</span></div>
+          </div>
+          <div class="card path-card">
+            <div class="path-top"><svg class="icon"><use href="#stormy"/></svg><div><div class="path-name">Nextcloud</div><div class="path-ver">31 &rarr; 32</div></div><span class="forecast f-stormy">Stormy</span></div>
+            <div class="bar"><i class="s" style="flex:2"></i><i class="m" style="flex:1"></i><i class="b" style="flex:3"></i><i class="r" style="flex:1"></i></div>
+            <div class="path-meta"><span>7 reports</span><span>median 2h 10m</span><span>3 gotchas</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="split">
+          <div>
+            <div class="section-head"><h3>Fresh reports</h3><a>RSS</a></div>
+            <div class="card">
+              <div class="row"><div class="avatar" style="background:#3b6fd8">AK</div><div class="grow"><div class="title">Proxmox VE 8.4 &rarr; 9.0</div><div class="sub">homelab &middot; 3-node cluster, bare metal, ZFS &middot; 90 min</div></div><span class="pill o-minor">minor</span></div>
+              <div class="row"><div class="avatar" style="background:#2fa66a">GL</div><div class="grow"><div class="title">PostgreSQL 16 &rarr; 17</div><div class="sub">production &middot; Patroni, 3 replicas &middot; 35 min</div></div><span class="pill o-smooth">smooth</span></div>
+              <div class="row"><div class="avatar" style="background:#b4579b">JD</div><div class="grow"><div class="title">Immich 1.135 &rarr; 2.0</div><div class="sub">homelab &middot; Docker Compose on TrueNAS &middot; 4h</div></div><span class="pill o-rolled">rolled-back</span></div>
+            </div>
+          </div>
+          <div>
+            <div class="section-head"><h3>Hot gotchas</h3><a>All gotchas &rarr;</a></div>
+            <div class="card">
+              <div class="row"><div class="grow"><div class="title">apt fails because of the Docker repository</div><div class="sub mono">proxmox-ve &middot; 8.4 &rarr; 9.0</div></div><span class="metoo">+9 me too</span></div>
+              <div class="row"><div class="grow"><div class="title">Machine learning container OOMs on first start</div><div class="sub mono">immich &middot; 1.135 &rarr; 2.0</div></div><span class="metoo">+8 me too</span></div>
+              <div class="row"><div class="grow"><div class="title">Missing non-free-firmware component</div><div class="sub mono">debian &middot; 12 &rarr; 13</div></div><span class="metoo">+6 me too</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="footer"><span>Static site built from github.com/AirKyzzZ/upgrade-weather</span><span>Every report is a pull request</span></div>
+    </div>
+  </section>
 </main>
 </body>
 </html>
