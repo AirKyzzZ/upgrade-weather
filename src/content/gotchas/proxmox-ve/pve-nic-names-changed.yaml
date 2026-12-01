@@ -4,4 +4,7 @@ title: "network interface names change after reboot"
 affects: { from: "8.4", to: "9.0" }
 status: open
 fixed_in: null
-me_too: 0
+me_too: 1
+me_too_by:
+  - airkyzzz
+issue: 38
