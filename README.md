@@ -17,6 +17,12 @@ Sysadmins, SREs, platform engineers and homelabbers who are about to run an upgr
 - **Gotchas**: known issues shared across reports, with a "me too" counter and the version that fixed them.
 - **No accounts, no backend**: the site is generated from the repository and published on GitHub Pages. Every contribution goes through a pull request and the CI pipeline.
 
+## Mockup
+
+Three pages: the home page with trending upgrade paths, the forecast for one upgrade path (Proxmox VE 8.4 → 9.0) and a single field report. The source is a static HTML file in [`mockup/index.html`](mockup/index.html).
+
+![Upgrade Weather mockup: home, upgrade path and report pages](docs/mockup.png)
+
 ## Credits
 
 - Maxime M.
