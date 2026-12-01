@@ -1,6 +1,12 @@
 # Upgrade Weather
 
+[![Deploy](https://github.com/AirKyzzZ/upgrade-weather/actions/workflows/deploy.yml/badge.svg)](https://github.com/AirKyzzZ/upgrade-weather/actions/workflows/deploy.yml)
+[![Validate](https://github.com/AirKyzzZ/upgrade-weather/actions/workflows/validate.yml/badge.svg)](https://github.com/AirKyzzZ/upgrade-weather/actions/workflows/validate.yml)
+[![Security](https://github.com/AirKyzzZ/upgrade-weather/actions/workflows/security.yml/badge.svg)](https://github.com/AirKyzzZ/upgrade-weather/actions/workflows/security.yml)
+
 > What actually broke for people like you, before you hit enter.
+
+Live site: https://airkyzzz.github.io/upgrade-weather/
 
 Upgrade Weather is a static, community-driven site where infrastructure practitioners share **field reports on upgrades**: Proxmox 8 → 9, PostgreSQL 16 → 17, Kubernetes 1.33 → 1.34, Immich v1 → v2, and so on.
 
