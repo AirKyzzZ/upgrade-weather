@@ -1,0 +1,8 @@
+product: <product-slug>
+id: <kebab-case-id>
+title: "<what goes wrong, one short sentence>"
+affects: { from: "<from-version>", to: "<to-version>" }
+status: open
+fixed_in: null
+me_too: <number of distinct report authors who hit it>
+issue: <discussion issue number>
