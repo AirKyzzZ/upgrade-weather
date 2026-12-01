@@ -1,0 +1,23 @@
+product: postgresql
+from: "16"
+to: "17"
+date: 2024-11-05
+author: upgrade-weather-seed
+environment:
+  kind: homelab
+  platform: "Rocky Linux 9 VM, PGDG RPM packages"
+  scale: "1 cluster, 30 GB"
+outcome: smooth
+time_spent_minutes: 45
+summary: "pg_upgrade --link went through cleanly; queries were slow until vacuumdb --analyze-in-stages rebuilt the planner statistics."
+gotchas:
+  - id: pg-stats-not-transferred
+    title: "planner statistics not carried over by pg_upgrade"
+    fix: |
+      vacuumdb --all --analyze-in-stages
+details: |
+  Ran `pg_upgrade --check` first, then the real run in link mode with the 16 and 17 binaries from the PGDG packages.
+  The pg_upgrade docs note that optimizer statistics are not transferred and that `vacuumdb --all --analyze-in-stages` can generate minimal statistics quickly.
+  Planning was poor for the few minutes before the analyze finished, then everything was back to normal.
+sources:
+  - https://www.postgresql.org/docs/17/pgupgrade.html

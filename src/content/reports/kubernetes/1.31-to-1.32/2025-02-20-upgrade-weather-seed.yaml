@@ -1,0 +1,22 @@
+product: kubernetes
+from: "1.31"
+to: "1.32"
+date: 2025-02-20
+author: upgrade-weather-seed
+environment:
+  kind: production
+  platform: "kubeadm, 3 control plane and 10 worker nodes, Debian 12"
+  scale: "about 600 pods"
+outcome: smooth
+time_spent_minutes: 200
+summary: "Grepped manifests for flowcontrol v1beta3 ahead of time and migrated them to v1; kubeadm upgrade then ran node by node."
+gotchas:
+  - id: flowcontrol-v1beta3-removed
+    title: "flowcontrol.apiserver.k8s.io/v1beta3 no longer served"
+details: |
+  Read the 1.32 section of the deprecated API migration guide first; the only removal is the flowcontrol `v1beta3` API, replaced by `v1`.
+  Two FlowSchema manifests were updated before the upgrade, then the control plane was upgraded with `kubeadm upgrade apply` and workers drained and upgraded one at a time.
+sources:
+  - https://kubernetes.io/docs/reference/using-api/deprecation-guide/
+  - https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade/
+  - https://kubernetes.io/blog/2024/12/11/kubernetes-v1-32-release/

@@ -1,0 +1,24 @@
+product: proxmox-ve
+from: "8.4"
+to: "9.0"
+date: 2025-10-01
+author: upgrade-weather-seed
+environment:
+  kind: production
+  platform: "4-node cluster, bare metal, hyper-converged Ceph Squid"
+  scale: "60 VMs"
+outcome: minor
+time_spent_minutes: 300
+summary: "Pinned NIC names before upgrading so nothing renamed; Ceph showed an insecure key types warning after the first MON reboot."
+gotchas:
+  - id: pve-nic-names-changed
+    title: "network interface names change after reboot"
+    fix: |
+      pve-network-interface-pinning generate
+details: |
+  Ceph was already on Squid 19.2, which the guide requires before moving to 9.0.
+  We generated pinned interface names on every node while still on 8.4, so the reboot into the new kernel kept the existing network config intact.
+  After the first upgraded monitor rebooted, Ceph health reported insecure key types; per the guide we carried on and ran the key migration once all nodes were on 9.x.
+sources:
+  - https://pve.proxmox.com/wiki/Upgrade_from_8_to_9
+  - https://pve.proxmox.com/pve-docs/pve-admin-guide.html

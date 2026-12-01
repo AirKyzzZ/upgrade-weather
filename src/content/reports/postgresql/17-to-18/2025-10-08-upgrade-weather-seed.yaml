@@ -1,0 +1,24 @@
+product: postgresql
+from: "17"
+to: "18"
+date: 2025-10-08
+author: upgrade-weather-seed
+environment:
+  kind: homelab
+  platform: "Docker Compose, official postgres image"
+  scale: "2 app databases, 3 GB"
+outcome: rolled-back
+time_spent_minutes: 60
+summary: "Bumped the image tag to postgres:18; the container refused to start on the old data mount, so we pinned it back to 17."
+gotchas:
+  - id: postgres-docker-18-pgdata
+    title: "postgres:18 image refuses the old /var/lib/postgresql/data mount"
+    fix: |
+      docker compose exec -T db pg_dumpall -U postgres > dumpall.sql
+details: |
+  From 18 the official image sets `PGDATA` to `/var/lib/postgresql/18/docker` and declares the volume at `/var/lib/postgresql`, and the entrypoint exits with an error when it finds data in the old location.
+  Changing the tag never upgrades the data files anyway, that needs `pg_upgrade` with both versions or a dump and restore.
+  PostgreSQL 18 also enables data checksums by default in `initdb`, and pg_upgrade requires matching checksum settings, so a non-checksum 17 cluster needs `--no-data-checksums` on the new one.
+sources:
+  - https://github.com/docker-library/postgres/pull/1259
+  - https://www.postgresql.org/docs/release/18.0/

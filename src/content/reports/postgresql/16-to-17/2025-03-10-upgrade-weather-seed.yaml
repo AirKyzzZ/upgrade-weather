@@ -1,0 +1,23 @@
+product: postgresql
+from: "16"
+to: "17"
+date: 2025-03-10
+author: upgrade-weather-seed
+environment:
+  kind: staging
+  platform: "AlmaLinux 9 VM, PGDG RPM packages"
+  scale: "80 GB reporting database"
+outcome: minor
+time_spent_minutes: 120
+summary: "Skipped the analyze step pg_upgrade prints at the end; dashboards timed out until vacuumdb --all --analyze-only finished."
+gotchas:
+  - id: pg-stats-not-transferred
+    title: "planner statistics not carried over by pg_upgrade"
+    fix: |
+      PGOPTIONS='-c vacuum_cost_delay=0' vacuumdb --all --analyze-only --jobs=4
+details: |
+  pg_upgrade does not carry optimizer statistics over and tells you to regenerate them, which we missed in the output.
+  Without statistics the planner picked bad plans for the heavier reporting queries.
+  The docs suggest `vacuumdb --all --analyze-only` with `--jobs`, and overriding `vacuum_cost_delay` through `PGOPTIONS` to speed it up.
+sources:
+  - https://www.postgresql.org/docs/17/pgupgrade.html

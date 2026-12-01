@@ -11,6 +11,10 @@ const { paths, reports, products } = await loadSite();
 const trending = [...paths]
   .sort((a, b) => b.forecast.total - a.forecast.total || b.lastReported.getTime() - a.lastReported.getTime())
   .slice(0, 4);
+const latest = paths.reduce<Date | undefined>(
+  (newest, path) => (newest && newest > path.lastReported ? newest : path.lastReported),
+  undefined,
+);
 const categories = CATEGORIES.filter((category) => products.some((product) => product.data.category === category));
 ---
 
@@ -72,8 +76,8 @@ const categories = CATEGORIES.filter((category) => products.some((product) => pr
         </ol>
         {trending.length === 0 && <p class="muted">No reports yet. Be the first.</p>}
         {
-          trending[0] && (
-            <p class="board-foot muted">Last report {formatDate(trending[0].lastReported)}</p>
+          latest && (
+            <p class="board-foot muted">Last report {formatDate(latest)}</p>
           )
         }
       </aside>

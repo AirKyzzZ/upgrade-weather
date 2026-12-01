@@ -1,0 +1,23 @@
+product: debian
+from: "12"
+to: "13"
+date: 2025-09-10
+author: upgrade-weather-seed
+environment:
+  kind: homelab
+  platform: "bare metal mini PC acting as WireGuard gateway"
+outcome: broken
+time_spent_minutes: 90
+summary: "After the reboot net.ipv4.ip_forward was back to 0 because /etc/sysctl.conf is no longer read; the WireGuard gateway stopped routing."
+gotchas:
+  - id: sysctl-conf-ignored
+    title: "/etc/sysctl.conf is no longer read"
+    fix: |
+      cp /etc/sysctl.conf /etc/sysctl.d/99-local.conf
+      sysctl --system
+details: |
+  The trixie release notes list that `/etc/sysctl.conf` is no longer honored and local settings must move to `/etc/sysctl.d/*.conf`.
+  Our forwarding setting lived only in `/etc/sysctl.conf`, so peers could reach the gateway but nothing behind it.
+  Copying the file into `/etc/sysctl.d/` and reloading fixed it.
+sources:
+  - https://www.debian.org/releases/trixie/release-notes/issues.en.html

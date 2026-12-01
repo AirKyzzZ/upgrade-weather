@@ -1,0 +1,24 @@
+product: immich
+from: "1.132.3"
+to: "1.133.0"
+date: 2025-05-22
+author: upgrade-weather-seed
+environment:
+  kind: homelab
+  platform: "Docker Compose on Debian 12, NAS-backed upload library"
+  scale: "about 85k assets"
+outcome: minor
+time_spent_minutes: 50
+summary: "Swapped the DB image to the VectorChord one from the release notes; logs sat at Reindexing clip_index for a while, then fine."
+gotchas:
+  - id: vectorchord-db-image
+    title: "database image must move from pgvecto.rs to VectorChord"
+    fix: |
+      docker compose pull
+      docker compose up -d
+details: |
+  1.133.0 migrates from the deprecated pgvecto.rs extension to VectorChord, and the release notes ask for a database backup before anything else.
+  We replaced the `tensorchord/pgvecto-rs:pg14-v0.2.0` image with `ghcr.io/immich-app/postgres:14-vectorchord0.3.0-pgvectors0.2.0` and removed the old healthcheck and command block as shown in the diff.
+  On first start the server logs stayed on `Reindexing clip_index` and `Reindexing face_index` for several minutes, which the notes say is expected on large libraries.
+sources:
+  - https://github.com/immich-app/immich/releases/tag/v1.133.0

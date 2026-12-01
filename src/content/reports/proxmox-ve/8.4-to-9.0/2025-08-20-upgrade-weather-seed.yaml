@@ -1,0 +1,24 @@
+product: proxmox-ve
+from: "8.4"
+to: "9.0"
+date: 2025-08-20
+author: upgrade-weather-seed
+environment:
+  kind: staging
+  platform: "3-node cluster, bare metal, shared LVM over iSCSI"
+  scale: "40 VMs"
+outcome: minor
+time_spent_minutes: 180
+summary: "pve8to9 flagged guest LVs on shared iSCSI LVM with autoactivation on; ran the migration script, then upgraded node by node."
+gotchas:
+  - id: pve-lvm-autoactivation
+    title: "pve8to9 flags autoactivation on shared LVM guest volumes"
+    fix: |
+      /usr/share/pve-manager/migrations/pve-lvm-disable-autoactivation
+      pve8to9
+details: |
+  Proxmox VE 9 creates new LVs with autoactivation disabled, and the upgrade guide ships a migration script for existing guest volumes that is strongly recommended on shared LVM.
+  We ran it on 8.4 before touching any repositories, re-ran `pve8to9`, then migrated guests off one node at a time, upgraded and rebooted it.
+  HA groups were converted to HA rules automatically once all three nodes were on 9.x.
+sources:
+  - https://pve.proxmox.com/wiki/Upgrade_from_8_to_9

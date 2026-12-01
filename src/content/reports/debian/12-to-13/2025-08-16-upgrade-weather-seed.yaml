@@ -1,0 +1,19 @@
+product: debian
+from: "12"
+to: "13"
+date: 2025-08-16
+author: upgrade-weather-seed
+environment:
+  kind: production
+  platform: "KVM VPS, single disk"
+  scale: "1 web server"
+outcome: smooth
+time_spent_minutes: 60
+summary: "Bookworm to trixie on a small VPS: updated OpenSSH first, switched suites, full-upgrade, reboot. Nothing surprising."
+details: |
+  The trixie release notes warn that an interrupted remote upgrade can lock you out because of a bookworm OpenSSH bug, so OpenSSH was updated on bookworm first.
+  After changing the suites to trixie we ran `apt upgrade --without-new-pkgs` and then `apt full-upgrade` as the guide describes.
+  Worth knowing afterwards: `/tmp` is now a tmpfs and `last`/`lastlog` are gone.
+sources:
+  - https://www.debian.org/releases/trixie/release-notes/upgrading.en.html
+  - https://www.debian.org/releases/trixie/release-notes/issues.en.html

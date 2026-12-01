@@ -1,0 +1,7 @@
+product: nextcloud
+id: s3-checksum-mismatch
+title: "S3 uploads fail with Checksum Type mismatch"
+affects: { from: "31.0.9", to: "32.0.0" }
+status: fixed
+fixed_in: "32.0.3"
+me_too: 0
