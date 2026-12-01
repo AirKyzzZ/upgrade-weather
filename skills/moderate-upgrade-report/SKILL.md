@@ -47,3 +47,47 @@ node --input-type=module -e "import {parse} from 'yaml';import {readFileSync} fr
 shellcheck -s bash /tmp/fix.sh
 grep -nE 'rm -rf /( |\*|$)|dd .*of=/dev/(sd|nvme|vd|hd)|mkfs|(curl|wget)[^|]*\|[[:space:]]*(sudo )?(ba)?sh|chmod -R 777|iptables -F|setenforce 0|ufw disable|> /dev/sd' /tmp/fix.sh
 ```
+
+## 4. Go through the moderation options in order
+
+Stop at the first blocking problem that needs a different reply; collect all "request changes" items in one review.
+
+| # | Check | How | If it fails |
+|---|---|---|---|
+| 1 | Schema | `pnpm validate` errors | request changes, one bullet per error |
+| 2 | Consistency | path matches content, product exists, `author` equals the PR author (or issue author for bot PRs) | request changes; impersonation: close and `needs-human` |
+| 3 | Versions | CI job result; `curl -s https://endoflife.date/api/<eol>.json` for products with an `eol` id; `to` newer than `from` | request changes |
+| 4 | Secrets and PII | gitleaks, plus read `platform`, `details`, `fix` for hostnames, IPs, emails, company names | real secret: **secrets leak** template, close; minor PII: request changes |
+| 5 | Dangerous commands | shellcheck and blocklist output above, then read each snippet | **dangerous command** template, `needs-human` |
+| 6 | Duplicates | same author, path and date in `src/content/reports/`; similar summary on the same path in open PRs (`gh pr list --label report --search "<product>"`) | **duplicate** template, close |
+| 9 | First-time contributor | `first-contribution` label or no merged PR from the author | read every line, no shortcut |
+| 11 | Rate limit | `gh pr list --label report --author <login>` above 3 open | ask to wait for the open ones |
+| 12 | Links | open each `sources` URL | request changes for dead links |
+| 13 | Outlier | compare `outcome` and `time_spent_minutes` with the other reports of the path | not blocking: ask a clarifying question in the review |
+
+## 5. Judge the content
+
+CI cannot do this part. A good report is:
+
+- **Coherent**: `outcome` matches the story (`smooth` with three gotchas is suspicious; down until fixed is `broken`).
+- **Specific**: versions, platform and gotchas say something another admin can act on. "It broke" is not a gotcha.
+- **Linked**: gotchas reuse existing ids from `src/content/gotchas/<product>/` when they describe the same problem. A new id that duplicates an existing one is a request change.
+- **Factual and civil**: no rants, no ads, no affiliate links.
+
+## 6. Decide and post
+
+| Situation | Action | Template |
+|---|---|---|
+| All green, content good | `gh pr review <n> --approve --body-file reply.md` | Accept |
+| Fixable problems | `gh pr review <n> --request-changes --body-file reply.md` | Request changes |
+| Exact duplicate | `gh pr close <n> --comment "$(cat reply.md)"` | Reject as duplicate |
+| Secret or credential | `gh pr close <n>` first, then `gh pr comment <n> --body-file reply.md` | Reject for secrets leak |
+| Risky `fix` snippet | `gh pr edit <n> --add-label needs-human` and `gh pr comment <n> --body-file reply.md` | Flag dangerous command |
+
+Add `-R AirKyzzZ/upgrade-weather` to each command. After a secrets leak, tell the maintainer in your summary so they can ask GitHub support to purge the cached diff.
+
+Merge only when a maintainer asked you to and every check is green: `gh pr merge <n> -R AirKyzzZ/upgrade-weather --merge --delete-branch`.
+
+## 7. Report back
+
+One line per PR: number, decision, reason. Example: `#42 request changes: summary too long, gotcha id duplicates docker-repo-conflict`.
