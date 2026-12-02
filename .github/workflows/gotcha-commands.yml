@@ -77,6 +77,7 @@ jobs:
       - name: Reply with the error
         if: failure()
         run: |
+          gh api "repos/$GITHUB_REPOSITORY/issues/comments/$COMMENT_ID/reactions" -f content=-1 --silent || true
           {
             echo "The gotcha bot could not apply this command:"
             echo
