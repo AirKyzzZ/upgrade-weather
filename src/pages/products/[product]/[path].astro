@@ -22,6 +22,7 @@ const { product, from, to, forecast, reports } = path;
 const name = product.data.name;
 const gotchas = forecast.gotchas.slice(0, 6);
 const environments = [...new Set(reports.map((report) => report.data.environment.kind))];
+const eolSince = path.eol?.since ? formatDate(new Date(path.eol.since)) : undefined;
 const seedOnly = reports.every((report) => report.data.author === 'upgrade-weather-seed');
 ---
 
@@ -44,6 +45,22 @@ const seedOnly = reports.every((report) => report.data.author === 'upgrade-weath
           <p class="verdict"><strong>{WEATHER_LABELS[forecast.weather]}.</strong> {WEATHER_BLURBS[forecast.weather]}</p>
         </div>
       </div>
+
+      {
+        path.eol && (
+          <p class="card eol-notice" role="note">
+            <strong>{name} {to} is end of life{eolSince && ` since ${eolSince}`}.</strong> It no longer receives updates, so these
+            reports are kept as an archive. Look for a path to a supported version
+            {product.data.eol && (
+              <>
+                {' '}
+                on <a href={`https://endoflife.date/${product.data.eol}`}>endoflife.date</a>
+              </>
+            )}
+            .
+          </p>
+        )
+      }
 
       <dl class="stats">
         <div>
@@ -145,6 +162,12 @@ const seedOnly = reports.every((report) => report.data.author === 'upgrade-weath
   }
   .verdict strong {
     color: var(--ink);
+  }
+  .eol-notice {
+    margin: 1.75rem 0 0;
+    padding: 0.9rem 1.1rem;
+    border-left: 3px solid var(--status-open);
+    font-size: 0.92rem;
   }
   .stats {
     display: grid;

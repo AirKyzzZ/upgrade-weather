@@ -23,6 +23,7 @@ const search = [product.data.name, product.id, from, to, `${from} ${to}`, produc
         <p class="versions mono">
           {from}<span class="arrow" aria-label="to">→</span>{to}
         </p>
+        {path.eol && <p class="eol" title={`${to} no longer receives updates`}>End of life</p>}
       </div>
       <WeatherIcon weather={forecast.weather} size={44} />
     </div>
@@ -77,6 +78,17 @@ const search = [product.data.name, product.id, from, to, `${from} ${to}`, produc
     margin-inline: 0.4rem;
     color: var(--muted);
     font-weight: 400;
+  }
+  .eol {
+    display: inline-block;
+    margin: 0.35rem 0 0;
+    padding: 0.05rem 0.45rem;
+    border: 1px solid currentColor;
+    border-radius: 6px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--muted);
   }
   .verdict {
     margin: 0;

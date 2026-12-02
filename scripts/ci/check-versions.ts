@@ -1,5 +1,5 @@
 import { loadChangedReports, productEolId, writeSummary } from './changed-reports';
-import { compareVersions, fetchReleases, findRelease, type Release } from './endoflife';
+import { compareVersions, fetchReleases, findRelease, type Release } from '../../src/lib/endoflife';
 
 const rows: string[] = [];
 let failed = false;
