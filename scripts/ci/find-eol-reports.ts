@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { parse } from 'yaml';
 import { reportSchema } from '../../src/lib/schemas';
 import { productEolId, writeSummary } from './changed-reports';
-import { fetchReleases, findRelease } from './endoflife';
+import { fetchReleases, findRelease } from '../../src/lib/endoflife';
 
 const REPORTS_DIR = 'src/content/reports';
 const SITE = 'https://airkyzzz.github.io/upgrade-weather';
@@ -41,7 +41,7 @@ for (const [key, entry] of byPath) {
 
 const count = lines.filter((line) => line.startsWith('- ')).length;
 const body = [
-  'Upgrade paths whose target version is end of life according to [endoflife.date](https://endoflife.date). Their reports stay online but are worth archiving or flagging on the site.',
+  'Upgrade paths whose target version is end of life according to [endoflife.date](https://endoflife.date). Their reports stay online and the site flags these paths as end of life.',
   '',
   count === 0 ? 'No upgrade path targets an end-of-life version.' : lines.join('\n'),
   ...(skipped.length > 0 ? ['', 'Not checked, endoflife.date unreachable:', '', ...skipped.map((path) => `- ${path}`)] : []),

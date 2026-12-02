@@ -1,4 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { fetchReleases, findRelease, type Release } from './endoflife';
 import { forecast, type Forecast } from './forecast';
 import { compareVersions } from './format';
 
@@ -16,6 +17,8 @@ export interface UpgradePath {
   gotchas: Gotcha[];
   forecast: Forecast;
   lastReported: Date;
+  /** Set when endoflife.date says the target version is no longer supported. */
+  eol?: { since: string | null };
 }
 
 export function pathSlug(from: string, to: string): string {
@@ -24,6 +27,28 @@ export function pathSlug(from: string, to: string): string {
 
 function newestFirst(a: Report, b: Report): number {
   return b.data.date.getTime() - a.data.date.getTime();
+}
+
+const releasesByProduct = new Map<string, Promise<Release[] | undefined>>();
+
+/** Releases of a product on endoflife.date, fetched once per build. Undefined when unreachable, so the build never fails on it. */
+function releasesFor(eolId: string): Promise<Release[] | undefined> {
+  let releases = releasesByProduct.get(eolId);
+  if (!releases) {
+    releases = fetchReleases(eolId).catch((error: unknown) => {
+      console.warn(`[eol] skipping ${eolId}: ${error instanceof Error ? error.message : String(error)}`);
+      return undefined;
+    });
+    releasesByProduct.set(eolId, releases);
+  }
+  return releases;
+}
+
+async function eolStatus(product: Product, to: string): Promise<UpgradePath['eol']> {
+  if (!product.data.eol) return undefined;
+  const releases = await releasesFor(product.data.eol);
+  const release = releases && findRelease(releases, to);
+  return release?.isEol ? { since: release.eolFrom ?? null } : undefined;
 }
 
 export async function loadSite() {
@@ -61,6 +86,7 @@ export async function loadSite() {
         pathGotchas.map((gotcha) => gotcha.data),
       ),
       lastReported: sorted[0].data.date,
+      eol: await eolStatus(product, to),
     });
   }
   paths.sort(
