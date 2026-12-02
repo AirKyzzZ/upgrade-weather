@@ -3,6 +3,8 @@ name: Deploy
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '30 6 * * 1' # weekly rebuild so end-of-life flags follow endoflife.date
   workflow_dispatch:
 
 permissions:
