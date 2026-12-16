@@ -76,7 +76,7 @@ When reports pour in, maintainers cannot read every line of YAML. These are the 
 | 7 | Required review and branch protection | a human signs off on everything that ships | trivial, GitHub settings | skipped |
 | 8 | CODEOWNERS per product | routes each report to someone who knows the product | trivial, one file | skipped |
 | 9 | First-time contributor gating | stops drive-by spam and workflow abuse | easy, GitHub setting plus a label | implemented, repository setting (approval for first-time contributors) |
-| 10 | Scheduled EOL archival | keeps forecasts relevant as versions age out | easy, weekly cron | implemented as a weekly tracking issue, [`eol.yml`](.github/workflows/eol.yml) |
+| 10 | Scheduled EOL archival | keeps forecasts relevant as versions age out | easy, weekly cron | implemented, weekly tracking issue in [`eol.yml`](.github/workflows/eol.yml) and end-of-life flag on the site |
 | 11 | Rate limiting | caps floods from one account | easy, count open PRs per author | skipped |
 | 12 | Link checking | no dead `sources` | easy, lychee | skipped |
 | 13 | Outlier detection | flags reports that contradict the forecast for a closer look | medium, stats over the collection | skipped |
@@ -141,7 +141,7 @@ Every check runs in GitHub Actions, with third-party actions pinned to commit SH
 
 | Workflow | Trigger | What it does |
 |---|---|---|
-| [`deploy.yml`](.github/workflows/deploy.yml) | push to `main`, manual | `pnpm validate`, `pnpm build`, publish `dist/` to GitHub Pages |
+| [`deploy.yml`](.github/workflows/deploy.yml) | push to `main`, weekly, manual | `pnpm validate`, `pnpm build` with end-of-life flags from endoflife.date, publish `dist/` to GitHub Pages |
 | [`validate.yml`](.github/workflows/validate.yml) | pull request | `pnpm validate`, `pnpm check`, `pnpm build`, versions checked against endoflife.date |
 | [`security.yml`](.github/workflows/security.yml) | pull request | gitleaks on the PR commits, shellcheck and blocklist on `fix` snippets |
 | [`label.yml`](.github/workflows/label.yml) | after `Security` | adds `needs-human` from the flags artifact, never checks out PR code |
